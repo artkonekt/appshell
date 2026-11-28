@@ -1,10 +1,12 @@
 <header class="page-header">
     <div class="page-header-titlebar">
-        <h1 class="page-title">@yield('title')</h1>
+        @include('trident::layouts._search')
+    </div>
+
+    <div class="page-header-breadcrumbbar">
+        @include('trident::layouts._breadcrumbs')
         <div class="page-actionbar">
             @stack('page-actions')
         </div>
     </div>
-
-    @include('trident::layouts._breadcrumbs')
 </header>

@@ -18,19 +18,79 @@
 @import "appshell"
 
 .page-header
-  padding: 20px 24px
   margin-left: -24px
-  background-color: #f1f1f1
 
 .page-header-titlebar
   display: flex
-  justify-content: space-between
+  justify-content: center
+  align-items: center
+  padding: 14px 24px
+  background-color: #f1f1f1
 
-.page-title
-  font-size: 27px
-  line-height: 29px
-  color: #222
-  margin: 0
+.page-search
+  position: relative
+  width: 100%
+  max-width: 560px
+
+.page-search-icon
+  position: absolute
+  top: 50%
+  left: .75rem
+  transform: translateY(-50%)
+  color: $color-secondary-text
+  pointer-events: none
+  line-height: 1
+
+.page-search-input
+  padding-left: 2.25rem
+  background-color: $white
+
+.page-header-breadcrumbbar
+  display: flex
+  justify-content: space-between
+  align-items: center
+  gap: 1rem
+  padding: 12px 24px
+  background-color: $white
+  border-bottom: 1px solid $color-border
+
+  > .container-fluid
+    flex: 1
+    min-width: 0
+    padding: 0
+
+  min-height: 58px
+
+  nav
+    display: flex
+    align-items: center
+
+  .breadcrumb
+    margin: 0
+    align-items: center
+    line-height: 1.3125rem
+
+  .breadcrumb-item
+    display: inline-flex
+    align-items: center
+
+  .breadcrumb-item + .breadcrumb-item::before
+    float: none
+    line-height: 1
+
+.page-actionbar
+  display: flex
+  align-items: center
+  gap: .5rem
+  flex-shrink: 0
+
+  > *
+    margin-top: 0
+    margin-bottom: 0
+
+  > form, > div, > span
+    display: flex
+    align-items: center
 
 .logo
   width: 30px
