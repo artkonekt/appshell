@@ -9,7 +9,7 @@
   border-radius: $generic-border-radius
   border: 1px solid $color-border
   color: $color-text-lighter
-  box-shadow: 0 0 6px color.adjust($color-border, $alpha: 0.05)
+  box-shadow: 0 0 6px color.adjust($color-border, $alpha: 0.01)
 
 
 .card-body
@@ -54,7 +54,7 @@
 
 =card-accent-variant($color, $link-color)
   border-color: $color
-  box-shadow: 0 0 6px color.adjust($color, $alpha: 0.04)
+  box-shadow: 0 0 6px color.adjust($color, $alpha: 0.01)
 
 .card-accent-primary
   +card-accent-variant($color-primary-dimmed, $color-primary)

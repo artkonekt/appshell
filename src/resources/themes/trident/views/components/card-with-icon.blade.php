@@ -1,4 +1,4 @@
-<div @class(['card', "bg-$type-gradient" => $type, "card-accent-$type" => $type])>
+<div @class(['card', "bg-$type-gradient" => $type])>
     <div class="card-body {{ $cardBodyClass }}">
         <div class="d-flex gap-4">
             <div class="flex-shrink-0">
