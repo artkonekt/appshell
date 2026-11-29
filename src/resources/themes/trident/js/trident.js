@@ -649,23 +649,37 @@
         }
     }
 
+    // If the genuine Bootstrap JS is also loaded on the page (eg. bundled by the host app),
+    // it binds its own data-api handlers to [data-bs-toggle="dropdown"]. Handling the same
+    // events here too would toggle the menu twice per click (Trident opens it, Bootstrap
+    // closes it right away), so in that case the dropdown data-api is left to Bootstrap.
+    const isDropdownDataApiHandledByBootstrap = () => {
+        const BootstrapDropdown = typeof window !== 'undefined' ? window.bootstrap?.Dropdown : undefined;
+
+        return typeof BootstrapDropdown === 'function'
+            && BootstrapDropdown !== Dropdown
+            && typeof BootstrapDropdown.VERSION === 'string';
+    };
+
     // Global Event Delegation for Bootstrap 5.3 modal & dropdown data attributes
     document.addEventListener('click', (event) => {
-        // Toggle dropdown button clicked
-        const dropdownToggleBtn = event.target.closest(SELECTOR_DROPDOWN_TOGGLE);
-        if (dropdownToggleBtn) {
-            if (dropdownToggleBtn.tagName === 'A' || dropdownToggleBtn.tagName === 'BUTTON') {
-                event.preventDefault();
+        if (!isDropdownDataApiHandledByBootstrap()) {
+            // Toggle dropdown button clicked
+            const dropdownToggleBtn = event.target.closest(SELECTOR_DROPDOWN_TOGGLE);
+            if (dropdownToggleBtn) {
+                if (dropdownToggleBtn.tagName === 'A' || dropdownToggleBtn.tagName === 'BUTTON') {
+                    event.preventDefault();
+                }
+
+                if (!dropdownToggleBtn.disabled && !dropdownToggleBtn.classList.contains('disabled') && dropdownToggleBtn.getAttribute('aria-disabled') !== 'true') {
+                    const dropdown = Dropdown.getOrCreateInstance(dropdownToggleBtn);
+                    dropdown.toggle();
+                }
             }
 
-            if (!dropdownToggleBtn.disabled && !dropdownToggleBtn.classList.contains('disabled') && dropdownToggleBtn.getAttribute('aria-disabled') !== 'true') {
-                const dropdown = Dropdown.getOrCreateInstance(dropdownToggleBtn);
-                dropdown.toggle();
-            }
+            // Close dropdowns according to autoClose rules
+            Dropdown.clearMenus(event);
         }
-
-        // Close dropdowns according to autoClose rules
-        Dropdown.clearMenus(event);
 
         // Toggle modal button clicked
         const toggleBtn = event.target.closest(SELECTOR_DATA_TOGGLE);
@@ -699,6 +713,10 @@
 
     // Keyboard navigation for dropdowns
     document.addEventListener('keydown', (event) => {
+        if (isDropdownDataApiHandledByBootstrap()) {
+            return;
+        }
+
         // Escape closes open dropdowns
         if (event.key === 'Escape' || event.keyCode === 27) {
             let closedAny = false;

@@ -1,5 +1,12 @@
 @use "sass:color"
 
+[type="button"]:not(:disabled),
+[type="reset"]:not(:disabled),
+[type="submit"]:not(:disabled),
+button:not(:disabled),
+.btn:not(:disabled)
+  cursor: pointer
+
 .btn
   display: inline-block
   font-weight: 600
@@ -27,7 +34,6 @@ a.btn
 
 .btn-link, .btn-outline-link
   box-shadow: none
-  cursor: pointer
   &:hover
     background-color: $color-light
 

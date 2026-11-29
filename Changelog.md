@@ -1,7 +1,7 @@
 # AppShell Changelog
 
 ## 5.x - Unreleased
-##### 2025-XX-YY
+##### 2026-XX-YY
 
 - Dropped PHP 8.3 support
 - BC: Added the `setParent()` method to the `Widget` interface
@@ -10,6 +10,7 @@
 - Changed the Customer module requirement to 4.x
 - Added the `dismissable` attribute to the Alert component
 - Completed the Trident Theme
+- Fixed the Trident dropdowns requiring two clicks to open when the Bootstrap JS is also loaded on the page
 
 ## 4.19.0
 ##### 2026-07-28
