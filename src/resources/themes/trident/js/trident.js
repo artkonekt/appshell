@@ -1,5 +1,5 @@
 /**
- * Trident Theme - Bootstrap 5.3 compatible Vanilla JavaScript Components (Modal, Dropdown)
+ * Trident Theme - Bootstrap 5.3 compatible Vanilla JavaScript Components (Modal, Dropdown, Toast)
  *
  * Implements full modal and dropdown functionality compatible with Bootstrap 5.3 markup & data attributes:
  * - data-bs-toggle="modal" / data-bs-toggle="dropdown"
@@ -9,10 +9,13 @@
  * - data-bs-keyboard="true|false"
  * - data-bs-focus="true|false"
  * - data-bs-auto-close="true|false|inside|outside"
+ * - data-bs-dismiss="toast"
+ * - data-bs-animation="true|false" / data-bs-autohide="true|false" / data-bs-delay="5000" (toast; autohide defaults to false)
  *
  * Events:
  * - show.bs.modal / shown.bs.modal / hide.bs.modal / hidden.bs.modal / hidePrevented.bs.modal
  * - show.bs.dropdown / shown.bs.dropdown / hide.bs.dropdown / hidden.bs.dropdown
+ * - show.bs.toast / shown.bs.toast / hide.bs.toast / hidden.bs.toast
  */
 
 (() => {
@@ -810,23 +813,230 @@
         }
     });
 
-    // Expose Modal & Dropdown to global namespace for both standalone usage & Bootstrap compatibility
+    // ------------------------------------------------------------------------
+    // Toast
+    // ------------------------------------------------------------------------
+
+    const TOAST_EVENT_KEY = '.bs.toast';
+    const TOAST_EVENT_SHOW = `show${TOAST_EVENT_KEY}`;
+    const TOAST_EVENT_SHOWN = `shown${TOAST_EVENT_KEY}`;
+    const TOAST_EVENT_HIDE = `hide${TOAST_EVENT_KEY}`;
+    const TOAST_EVENT_HIDDEN = `hidden${TOAST_EVENT_KEY}`;
+
+    const TOAST_CLASS_NAME_HIDE = 'hide'; // Deprecated in Bootstrap, kept for compatibility
+    const TOAST_CLASS_NAME_SHOWING = 'showing';
+    const TOAST_SELECTOR_DATA_DISMISS = '[data-bs-dismiss="toast"]';
+
+    const ToastDefault = {
+        animation: true,
+        autohide: false, // Differs from Bootstrap: toasts remain visible unless autohide is requested
+        delay: 5000
+    };
+
+    const toastInstances = new Map();
+
+    class Toast {
+        constructor(element, config = {}) {
+            const targetElement = typeof element === 'string' ? document.querySelector(element) : element;
+            if (!targetElement) {
+                throw new TypeError(`Toast target element not found: ${element}`);
+            }
+
+            this._element = targetElement;
+            this._config = this._getConfig(config);
+            this._timeout = null;
+            this._hasMouseInteraction = false;
+            this._hasKeyboardInteraction = false;
+
+            this._onInteraction = this._handleInteraction.bind(this);
+            this._element.addEventListener('mouseover', this._onInteraction);
+            this._element.addEventListener('mouseout', this._onInteraction);
+            this._element.addEventListener('focusin', this._onInteraction);
+            this._element.addEventListener('focusout', this._onInteraction);
+
+            toastInstances.set(this._element, this);
+        }
+
+        static get Default() {
+            return ToastDefault;
+        }
+
+        static getInstance(element) {
+            const targetElement = typeof element === 'string' ? document.querySelector(element) : element;
+            return toastInstances.get(targetElement) || null;
+        }
+
+        static getOrCreateInstance(element, config = {}) {
+            return this.getInstance(element) || new this(element, typeof config === 'object' ? config : {});
+        }
+
+        _getConfig(config) {
+            const dataset = this._element.dataset;
+            const dataConfig = {};
+
+            if ('bsAnimation' in dataset) dataConfig.animation = parseConfigValue(dataset.bsAnimation);
+            if ('bsAutohide' in dataset) dataConfig.autohide = parseConfigValue(dataset.bsAutohide);
+            if ('bsDelay' in dataset) dataConfig.delay = Number.parseInt(dataset.bsDelay, 10);
+
+            const result = {...ToastDefault, ...dataConfig, ...config};
+            result.delay = Number.isFinite(Number(result.delay)) ? Number(result.delay) : ToastDefault.delay;
+
+            return result;
+        }
+
+        show() {
+            const showEvent = dispatchEvent(this._element, TOAST_EVENT_SHOW);
+            if (showEvent.defaultPrevented) {
+                return;
+            }
+
+            this._clearTimeout();
+
+            if (this._config.animation) {
+                this._element.classList.add(CLASS_NAME_FADE);
+            }
+
+            this._element.classList.remove(TOAST_CLASS_NAME_HIDE);
+            void this._element.offsetHeight; // Force reflow
+            this._element.classList.add(CLASS_NAME_SHOW, TOAST_CLASS_NAME_SHOWING);
+
+            // Let the browser paint the initial (opacity: 0) state before transitioning
+            requestAnimationFrame(() => {
+                if (!this._element) return;
+                void this._element.offsetHeight; // Make sure the opacity: 0 state is computed
+                this._element.classList.remove(TOAST_CLASS_NAME_SHOWING);
+                executeAfterTransition(this._element, () => {
+                    if (!this._element) return;
+                    dispatchEvent(this._element, TOAST_EVENT_SHOWN);
+                    this._maybeScheduleHide();
+                });
+            });
+        }
+
+        hide() {
+            if (!this.isShown()) {
+                return;
+            }
+
+            const hideEvent = dispatchEvent(this._element, TOAST_EVENT_HIDE);
+            if (hideEvent.defaultPrevented) {
+                return;
+            }
+
+            this._clearTimeout();
+            this._element.classList.add(TOAST_CLASS_NAME_SHOWING);
+
+            executeAfterTransition(this._element, () => {
+                if (!this._element) return;
+                this._element.classList.add(TOAST_CLASS_NAME_HIDE);
+                this._element.classList.remove(TOAST_CLASS_NAME_SHOWING, CLASS_NAME_SHOW);
+                dispatchEvent(this._element, TOAST_EVENT_HIDDEN);
+            });
+        }
+
+        isShown() {
+            return this._element.classList.contains(CLASS_NAME_SHOW);
+        }
+
+        dispose() {
+            this._clearTimeout();
+            if (this.isShown()) {
+                this._element.classList.remove(CLASS_NAME_SHOW);
+            }
+            this._element.removeEventListener('mouseover', this._onInteraction);
+            this._element.removeEventListener('mouseout', this._onInteraction);
+            this._element.removeEventListener('focusin', this._onInteraction);
+            this._element.removeEventListener('focusout', this._onInteraction);
+            toastInstances.delete(this._element);
+            this._element = null;
+            this._config = null;
+        }
+
+        _maybeScheduleHide() {
+            if (!this._config.autohide) {
+                return;
+            }
+
+            if (this._hasMouseInteraction || this._hasKeyboardInteraction) {
+                return;
+            }
+
+            this._timeout = setTimeout(() => {
+                this.hide();
+            }, this._config.delay);
+        }
+
+        // Pause the autohide timer while the user hovers or focuses the toast (same as Bootstrap)
+        _handleInteraction(event) {
+            const isInteracting = event.type === 'mouseover' || event.type === 'focusin';
+
+            if (event.type === 'mouseover' || event.type === 'mouseout') {
+                this._hasMouseInteraction = isInteracting;
+            } else {
+                this._hasKeyboardInteraction = isInteracting;
+            }
+
+            if (isInteracting) {
+                this._clearTimeout();
+                return;
+            }
+
+            const nextElement = event.relatedTarget;
+            if (this._element === nextElement || this._element.contains(nextElement)) {
+                return;
+            }
+
+            this._maybeScheduleHide();
+        }
+
+        _clearTimeout() {
+            clearTimeout(this._timeout);
+            this._timeout = null;
+        }
+    }
+
+    // Dismiss buttons: data-bs-dismiss="toast" (closest .toast or data-bs-target)
+    document.addEventListener('click', (event) => {
+        const trigger = event.target.closest(TOAST_SELECTOR_DATA_DISMISS);
+        if (!trigger) {
+            return;
+        }
+
+        if (['A', 'AREA'].includes(trigger.tagName)) {
+            event.preventDefault();
+        }
+
+        if (trigger.disabled || trigger.classList.contains('disabled')) {
+            return;
+        }
+
+        const target = getElementFromSelector(trigger) || trigger.closest('.toast');
+        if (target) {
+            Toast.getOrCreateInstance(target).hide();
+        }
+    });
+
+    // Expose Modal, Dropdown & Toast to global namespace for both standalone usage & Bootstrap compatibility
     if (typeof window !== 'undefined') {
         window.bootstrap = window.bootstrap || {};
         window.bootstrap.Modal = Modal;
         window.bootstrap.Dropdown = Dropdown;
+        window.bootstrap.Toast = Toast;
         window.Modal = Modal;
         window.Dropdown = Dropdown;
+        window.Toast = Toast;
     }
 
     if (typeof module !== 'undefined' && module.exports) {
         module.exports = {
             Modal,
             Dropdown,
-            default: { Modal, Dropdown }
+            Toast,
+            default: { Modal, Dropdown, Toast }
         };
         module.exports.Modal = Modal;
         module.exports.Dropdown = Dropdown;
+        module.exports.Toast = Toast;
         module.exports.default = module.exports;
     }
 })();

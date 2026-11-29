@@ -1,0 +1,105 @@
+@use "sass:color"
+
+// Bootstrap 5.3 compatible, minimal toast component
+//
+// .toast-container - fixed, bottom-right stack that holds the toasts
+// .toast           - the toast itself (card-like look)
+// .toast-header    - optional header with title and dismiss button
+// .toast-body      - the message
+
+$toast-max-width: 350px !default
+$toast-padding: 1rem !default
+$toast-zindex: 1090 !default
+$toast-container-offset: 1rem !default
+$toast-spacing: .75rem !default
+
+.toast-container
+  position: fixed
+  bottom: $toast-container-offset
+  right: $toast-container-offset
+  z-index: $toast-zindex
+  display: flex
+  flex-direction: column
+  gap: $toast-spacing
+  width: max-content
+  max-width: calc(100% - #{$toast-container-offset * 2})
+  // Let clicks pass through the empty area of the container
+  pointer-events: none
+
+  > .toast
+    pointer-events: auto
+
+.toast
+  width: $toast-max-width
+  max-width: 100%
+  background-color: $white
+  background-clip: padding-box
+  border: 1px solid $color-border
+  border-radius: $generic-border-radius
+  color: $color-text-lighter
+  box-shadow: 0 0 6px color.adjust($color-border, $alpha: 0.01)
+
+  &.fade
+    +transition($transition-fade)
+
+  &.showing
+    opacity: 0
+
+  &:not(.show)
+    display: none
+
+  &.fade:not(.show)
+    opacity: 0
+
+  .btn-close
+    flex-shrink: 0
+    width: 1em
+    height: 1em
+    padding: .25em
+    box-sizing: content-box
+
+  // Header-less toast: `<div class="d-flex"><div class="toast-body"/><button class="btn-close"/></div>`
+  > .d-flex
+    align-items: center
+
+    > .btn-close
+      margin-right: $toast-padding
+
+.toast-header
+  display: flex
+  align-items: center
+  gap: .5rem
+  padding: $toast-padding $toast-padding 0
+  color: $color-text
+
+  .btn-close
+    margin-left: auto
+
+.toast-body
+  flex: 1 1 auto
+  padding: $toast-padding
+  word-wrap: break-word
+
+.toast-primary
+  +card-accent-variant($color-primary-dimmed, $color-primary)
+
+.toast-secondary
+  +card-accent-variant($color-secondary-dimmed, $color-secondary-text)
+
+.toast-info
+  +card-accent-variant($color-info-dimmed, $color-info)
+
+.toast-success
+  +card-accent-variant($color-success-dimmed, $color-success)
+
+.toast-warning
+  +card-accent-variant($color-warning-dimmed, $color-warning)
+
+.toast-danger
+  +card-accent-variant($color-danger-dimmed, $color-danger)
+
+.toast-light
+  +card-accent-variant($color-light, $color-light-text)
+
+.toast-dark
+  +card-accent-variant($color-dark-dimmed, $color-dark)

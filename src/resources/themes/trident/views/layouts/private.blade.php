@@ -34,7 +34,6 @@
     <main id="appshell-main">
         @include('trident::layouts._header')
         <section class="content">
-            @include('flash::message')
             <div class="content-workspace">
                 @yield('content')
             </div>
@@ -42,6 +41,8 @@
     </main>
 
     <script src="{{ $appshell->useMix ? mix('/build/trident.js') : asset('/build/trident.js') }}"></script>
+
+    @include('trident::layouts._flash')
 
 </body>
 
