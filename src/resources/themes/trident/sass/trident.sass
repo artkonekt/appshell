@@ -2,6 +2,7 @@
 @import "mixins"
 @import "typography"
 @import "base"
+@import "breadcrumbs"
 @import "layout"
 @import "grid"
 @import "alerts"
@@ -112,11 +113,6 @@
 .avatar-30
   width: 30px
 
-
-.text-muted
-  color: rgb(115, 115, 118)
-
-
 .font-weight-bold
   font-weight: 700
 
@@ -127,20 +123,3 @@
     color: #737376
   th, td
     padding: 7px 0
-
-.breadcrumb
-  display: flex
-  flex-wrap: wrap
-  padding: 0 0
-  margin-bottom: 1rem
-  list-style: none
-
-.breadcrumb-item a
-  text-decoration: none
-
-.breadcrumb-item + .breadcrumb-item::before
-  float: left
-  padding: 0 .5rem
-  color: #6c757d
-  content: "\3009"
-  font-size: 9px
