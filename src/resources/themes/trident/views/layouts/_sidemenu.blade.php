@@ -1,5 +1,4 @@
 <nav id="sidebar-menu">
-    <h2 class="sidebar-menu-title">CRM</h2>
     <nav class="sidebar-menu">
         <div class="sidebar-menu-item sidebar-menu-group">
             @unless(Auth::guest())

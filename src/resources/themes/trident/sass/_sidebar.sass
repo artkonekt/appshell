@@ -1,17 +1,26 @@
+$appbar-bg: #e8e8e8
+$menubar-bg: $purple-touch
+
 #sidebar-apps
   flex: 0 0 64px
   display: flex
   flex-direction: column
-  background-color: #e8e8e8
+  background-color: $appbar-bg
   text-align: center
 
-.sidebar-apps-primary
+.sidebar-apps-primary, .sidebar-apps-secondary
   display: flex
   flex-direction: column
   > a
+    font-size: 24px
+
+.sidebar-apps-primary
+  > a
     display: block
     font-size: 24px
-    color: #222
+    color: $color-text
+    &.app-selected
+      background-color: $menubar-bg
     &:hover
       color: $blue
     > *
@@ -20,17 +29,25 @@
       margin: 0 auto
 
 .sidebar-apps-secondary
-  display: flex
   flex: 1 1 auto
-  flex-direction: column
   justify-content: flex-end
   margin-bottom: 17px
+  > a
+    color: $color-secondary-text
+    padding-top: 17px
+
+.sidebar-apps-item-separator
+  display: block
+  align-self: center
+  width: 66.667%
+  height: 0
+  margin-top: 17px
+  border-top: 1px solid $mercury-darker
 
 #sidebar-menu
   flex: 0 0 230px
   box-sizing: border-box
-  background-color: #f1f1f1
-  border-right: 1px solid #e8e8e8
+  background-color: $menubar-bg
   padding: 20px 12px 20px 20px
 
 .sidebar-menu
@@ -42,12 +59,6 @@
     text-decoration: none
     &:hover
       background-color: $color-border
-
-.sidebar-menu-title
-  font-family: $font-heading
-  margin: 0 0 20px 0
-  font-size: 27px
-  line-height: 29px
 
 .sidebar-menu-item
   color: $color-text-lighter

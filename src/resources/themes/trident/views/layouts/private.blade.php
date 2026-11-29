@@ -29,16 +29,23 @@
 <body class="appshell-layout">
 
     @include('trident::layouts._apps')
-    @include('trident::layouts._sidemenu')
 
-    <main id="appshell-main">
-        @include('trident::layouts._header')
-        <section class="content">
-            <div class="content-workspace">
-                @yield('content')
-            </div>
-        </section>
-    </main>
+    <div id="appshell-body">
+        @include('trident::layouts._topbar')
+
+        <div id="appshell-workarea">
+            @include('trident::layouts._sidemenu')
+
+            <main id="appshell-main">
+                @include('trident::layouts._header')
+                <section class="content">
+                    <div class="content-workspace">
+                        @yield('content')
+                    </div>
+                </section>
+            </main>
+        </div>
+    </div>
 
     <script src="{{ $appshell->useMix ? mix('/build/trident.js') : asset('/build/trident.js') }}"></script>
 

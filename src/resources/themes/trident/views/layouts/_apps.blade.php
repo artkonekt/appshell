@@ -5,6 +5,8 @@
     </nav>
 
     <nav class="sidebar-apps-secondary">
+        <a href="#" title="Settings"><i class="fa-light fa-gear"></i></a>
+        <span class="sidebar-apps-item-separator"> </span>
         <a href="#"><img src="https://www.gravatar.com/avatar/dd0c7094dfe8ec286241d0fba329e083.jpg?s=100&d=retro" class="avatar avatar-30"></a>
     </nav>
 </nav>

@@ -24,10 +24,25 @@
 
 .page-header-titlebar
   display: flex
-  justify-content: center
   align-items: center
-  padding: 7px 24px
-  background-color: #f1f1f1
+  padding: 7px 24px 7px 0
+  background-color: $purple-touch
+
+.page-header-app-title
+  flex: 0 0 230px
+  box-sizing: border-box
+  padding-left: 20px
+  margin: 0
+  font-family: $font-heading
+  font-size: 27px
+  line-height: 29px
+
+.page-header-search
+  flex: 1
+  display: flex
+  justify-content: center
+  min-width: 0
+  padding-left: 24px
 
 .page-search
   position: relative
@@ -55,6 +70,7 @@
   padding: 12px 24px
   background-color: $white
   border-bottom: 1px solid $color-border
+  border-top-left-radius: calc(#{$workarea-border-radius} - 1px)
 
   > .container-fluid
     flex: 1
