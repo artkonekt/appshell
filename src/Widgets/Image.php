@@ -18,10 +18,12 @@ use Konekt\AppShell\Contracts\Theme;
 use Konekt\AppShell\Contracts\Widget;
 use Konekt\AppShell\Traits\RendersThemedWidget;
 use Konekt\AppShell\Traits\ResolvesSubstitutions;
+use Konekt\AppShell\Widgets\Concerns\HasParent;
 use Konekt\AppShell\Widgets\Concerns\SupportsConditionalRendering;
 
 class Image implements Widget
 {
+    use HasParent;
     use RendersThemedWidget;
     use ResolvesSubstitutions;
     use SupportsConditionalRendering;

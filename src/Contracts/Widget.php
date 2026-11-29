@@ -18,5 +18,7 @@ interface Widget
 {
     public static function create(Theme $theme, array $options = []): Widget;
 
+    public function setParent(Widget $parent): void;
+
     public function render($data = null): string;
 }

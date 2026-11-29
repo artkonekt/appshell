@@ -102,7 +102,7 @@ class CustomerController extends BaseController
 
         $purchases = $customer
             ->purchases()
-            ->whereBetween('purchase_date', [$period->start, $period->end])
+            ->whereBetween('date', [$period->start, $period->end])
             ->get();
 
         // Get an array where the keys are the dates of the period and fill it with 0s
@@ -175,15 +175,15 @@ class CustomerController extends BaseController
                     // Split the period key into start and end dates (e.g., '2024-11-01 - 2024-11-07')
                     [$startOfWeek, $endOfWeek] = explode(' - ', $key);
 
-                    if ($purchase->purchase_date->between($startOfWeek, $endOfWeek)) {
-                        $customerPurchases[$key] += $purchase->purchase_value;
+                    if ($purchase->date->between($startOfWeek, $endOfWeek)) {
+                        $customerPurchases[$key] += $purchase->value;
                     }
                 }
             } else {
-                $periodKey = $periodFormat[$resolution]($purchase->purchase_date);
+                $periodKey = $periodFormat[$resolution]($purchase->date);
 
                 if ($customerPurchases->has($periodKey)) {
-                    $customerPurchases[$periodKey] += $purchase->purchase_value;
+                    $customerPurchases[$periodKey] += $purchase->value;
                 }
             }
         }

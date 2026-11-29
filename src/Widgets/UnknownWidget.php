@@ -18,9 +18,11 @@ use Illuminate\Support\Arr;
 use Konekt\AppShell\Contracts\Theme;
 use Konekt\AppShell\Contracts\Widget;
 use Konekt\AppShell\Traits\RendersThemedWidget;
+use Konekt\AppShell\Widgets\Concerns\HasParent;
 
 class UnknownWidget implements Widget
 {
+    use HasParent;
     use RendersThemedWidget;
 
     private array  $options;

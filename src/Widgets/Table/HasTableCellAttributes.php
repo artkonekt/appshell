@@ -16,13 +16,13 @@ namespace Konekt\AppShell\Widgets\Table;
 
 trait HasTableCellAttributes
 {
-    public ?string $width;
+    public ?string $width = null;
 
-    public ?string $valign;
+    public ?string $valign = null;
 
-    public ?string $align;
+    public ?string $align = null;
 
-    public ?int $colspan;
+    public ?int $colspan = null;
 
     private string $inlineStyle = '';
 
@@ -36,14 +36,32 @@ trait HasTableCellAttributes
         return $result;
     }
 
+    public function alignToLeft(): void
+    {
+        $this->align = 'left';
+    }
+
+    public function alignToRight(): void
+    {
+        $this->align = 'right';
+    }
+
+    public function alignToCenter(): void
+    {
+        $this->align = 'center';
+    }
+
     public function inlineStyle(): string
     {
+        $this->inlineStyle = $this->toCssRule(['align' => $this->align], 'align', 'text-align');
+        $this->inlineStyle .= $this->toCssRule(['valign' => $this->valign], 'valign', 'vertical-align');
+
         return $this->inlineStyle;
     }
 
     public function hasInlineStyle(): bool
     {
-        return !empty($this->inlineStyle);
+        return !empty($this->inlineStyle) || $this->align || $this->valign;
     }
 
     private function parseTableCellAttributes(array $definition): void
@@ -52,8 +70,6 @@ trait HasTableCellAttributes
         $this->valign = $definition['valign'] ?? null;
         $this->align = $definition['align'] ?? null;
         $colspan = $definition['colspan'] ?? null;
-        $this->inlineStyle .= $this->toCssRule($definition, 'align', 'text-align');
-        $this->inlineStyle .= $this->toCssRule($definition, 'valign', 'vertical-align');
         $this->colspan = null !== $colspan ? intval($colspan) : null;
     }
 

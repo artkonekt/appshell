@@ -16,9 +16,12 @@ namespace Konekt\AppShell\Widgets;
 
 use Konekt\AppShell\Contracts\Theme;
 use Konekt\AppShell\Contracts\Widget;
+use Konekt\AppShell\Widgets\Concerns\HasParent;
 
 class NullWidget implements Widget
 {
+    use HasParent;
+
     public static function create(Theme $theme, array $options = []): Widget
     {
         return new self();

@@ -19,10 +19,12 @@ use Konekt\AppShell\Contracts\Widget;
 use Konekt\AppShell\Traits\ResolvesSubstitutions;
 use Konekt\AppShell\Widgets;
 use Konekt\AppShell\Widgets\Concerns\CalculatesContextualColors;
+use Konekt\AppShell\Widgets\Concerns\HasParent;
 
 class Badge implements Widget
 {
     use CalculatesContextualColors;
+    use HasParent;
     use ResolvesSubstitutions;
 
     protected Theme $theme;

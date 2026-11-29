@@ -20,11 +20,13 @@ use Illuminate\Support\Collection;
 use Konekt\AppShell\Contracts\Theme;
 use Konekt\AppShell\Contracts\Widget;
 use Konekt\AppShell\Traits\RendersThemedWidget;
+use Konekt\AppShell\Widgets\Concerns\HasParent;
 use Konekt\AppShell\Widgets\Table\Columns;
 use Konekt\AppShell\Widgets\Table\Footer;
 
 class Table implements Widget
 {
+    use HasParent;
     use RendersThemedWidget;
 
     public Columns $columns;

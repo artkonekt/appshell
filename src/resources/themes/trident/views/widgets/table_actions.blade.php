@@ -4,8 +4,8 @@
 @endphp
 @if($canEdit || $canDelete)
 <div class="dropdown d-inline-block table-actions">
-    <button type="button" class="btn btn-sm btn-outline-secondary table-actions-toggle"
-            data-bs-toggle="dropdown" aria-haspopup="true" aria-expanded="false" title="{{ __('Actions') }}">...</button>
+    <button type="button" class="btn btn-sm btn-link table-actions-toggle"
+            data-bs-toggle="dropdown" aria-haspopup="true" aria-expanded="false" title="{{ __('Actions') }}">···</button>
 
     <div class="dropdown-menu dropdown-menu-end">
         @if($canEdit)

@@ -51,7 +51,7 @@ final class Widgets implements Registry
         return self::make(self::$widgetCache[$widget]['type'], self::$widgetCache[$widget]['options'], $theme);
     }
 
-    public static function make(string $id, array $parameters = [], ?Theme $theme = null): Widget
+    public static function make(string $id, array $parameters = [], ?Theme $theme = null, ?Widget $parent = null): Widget
     {
         $widgetClass = self::getClassOf($id) ?? UnknownWidget::class;
 
@@ -59,7 +59,12 @@ final class Widgets implements Registry
             $parameters = array_merge($parameters, ['widget' => $id]);
         }
 
-        return $widgetClass::create($theme ?? theme(), $parameters);
+        $instance = $widgetClass::create($theme ?? theme(), $parameters);
+        if (null !== $parent) {
+            $instance->setParent($parent);
+        }
+
+        return $instance;
     }
 
     /*

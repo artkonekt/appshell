@@ -19,9 +19,11 @@ use Konekt\AppShell\Contracts\Theme;
 use Konekt\AppShell\Contracts\Widget;
 use Konekt\AppShell\Traits\ResolvesSubstitutions;
 use Konekt\AppShell\Widgets\Concerns\CalculatesContextualColors;
+use Konekt\AppShell\Widgets\Concerns\HasParent;
 
 class EnumIcon implements Widget
 {
+    use HasParent;
     use CalculatesContextualColors;
     use ResolvesSubstitutions;
 

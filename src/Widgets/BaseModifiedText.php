@@ -18,9 +18,11 @@ use Konekt\AppShell\Contracts\Theme;
 use Konekt\AppShell\Contracts\Widget;
 use Konekt\AppShell\Traits\RendersThemedWidget;
 use Konekt\AppShell\Widgets;
+use Konekt\AppShell\Widgets\Concerns\HasParent;
 
 abstract class BaseModifiedText implements Widget
 {
+    use HasParent;
     use RendersThemedWidget;
 
     protected Text $text;

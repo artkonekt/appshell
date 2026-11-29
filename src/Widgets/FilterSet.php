@@ -21,9 +21,11 @@ use Konekt\AppShell\Contracts\Widget;
 use Konekt\AppShell\Filters\Filters;
 use Konekt\AppShell\Traits\RendersThemedWidget;
 use Konekt\AppShell\Widgets;
+use Konekt\AppShell\Widgets\Concerns\HasParent;
 
 class FilterSet implements Widget
 {
+    use HasParent;
     use RendersThemedWidget;
 
     protected Filters $filters;

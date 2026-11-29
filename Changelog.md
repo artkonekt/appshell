@@ -4,6 +4,7 @@
 ##### 2025-XX-YY
 
 - Dropped PHP 8.3 support
+- BC: Added the `setParent()` method to the `Widget` interface
 - Removed the default logo (/images/appshell/logo.svg) from the default config
 - Added the theme tester route, only available in local env, at `/_appshell/theme/`
 - Changed the Customer module requirement to 4.x

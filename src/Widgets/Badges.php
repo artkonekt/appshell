@@ -20,9 +20,11 @@ use Konekt\AppShell\Contracts\Widget;
 use Konekt\AppShell\Traits\RendersThemedWidget;
 use Konekt\AppShell\Traits\ResolvesSubstitutions;
 use Konekt\AppShell\Widgets;
+use Konekt\AppShell\Widgets\Concerns\HasParent;
 
 class Badges implements Widget
 {
+    use HasParent;
     use RendersThemedWidget;
     use ResolvesSubstitutions;
 

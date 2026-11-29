@@ -22,6 +22,7 @@ use Konekt\AppShell\Traits\RendersThemedWidget;
 use Konekt\AppShell\Traits\ResolvesSubstitutions;
 use Konekt\AppShell\Widgets\Concerns\CalculatesContextualColors;
 use Konekt\AppShell\Widgets\Concerns\HasModifier;
+use Konekt\AppShell\Widgets\Concerns\HasParent;
 use Konekt\AppShell\Widgets\Concerns\SupportsConditionalRendering;
 
 class Text implements Widget
@@ -31,6 +32,7 @@ class Text implements Widget
     use ResolvesSubstitutions;
     use SupportsConditionalRendering;
     use HasModifier;
+    use HasParent;
 
     protected const DEFAULT_WRAP = 'span';
 

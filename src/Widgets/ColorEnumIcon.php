@@ -18,9 +18,11 @@ use Illuminate\Support\Arr;
 use Konekt\AppShell\Contracts\Theme;
 use Konekt\AppShell\Contracts\Widget;
 use Konekt\AppShell\Traits\ResolvesSubstitutions;
+use Konekt\AppShell\Widgets\Concerns\HasParent;
 
 class ColorEnumIcon implements Widget
 {
+    use HasParent;
     use ResolvesSubstitutions;
 
     protected Theme $theme;

@@ -26,6 +26,8 @@ class Actions implements Widget
 
     private array $actions;
 
+    protected ?Widget $parent = null;
+
     public function __construct(Theme $theme, array $actions)
     {
         $this->theme = $theme;
@@ -35,6 +37,15 @@ class Actions implements Widget
     public static function create(Theme $theme, array $options = []): Widget
     {
         return new static($theme, $options['actions'] ?? []);
+    }
+
+    public function setParent(Widget $parent): void
+    {
+        $this->parent = $parent;
+
+        if ($this->parent instanceof Column) {
+            $this->parent->alignToRight();
+        }
     }
 
     public function render($data = null): string

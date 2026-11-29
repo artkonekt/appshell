@@ -19,9 +19,11 @@ use Illuminate\Support\Collection;
 use Konekt\AppShell\Contracts\Theme;
 use Konekt\AppShell\Contracts\Widget;
 use Konekt\AppShell\Traits\RendersThemedWidget;
+use Konekt\AppShell\Widgets\Concerns\HasParent;
 
 class Filter implements Widget
 {
+    use HasParent;
     use RendersThemedWidget;
 
     protected string $id;
