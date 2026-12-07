@@ -28,6 +28,7 @@ trait BootsAppShellMenu
         if ($appshellMenu = Menu::get('appshell')) {
             // CRM Group
             $crm = $appshellMenu->addItem('crm_group', __('CRM'));
+            $crm->data('icon', 'people-group');
 
             $crm
                 ->addSubItem('customers', __('Customers'), ['route' => ['appshell.customer.index', 'is_active=1']])

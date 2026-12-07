@@ -2,6 +2,13 @@
     <nav class="sidebar-apps-primary">
         <a href="{{ $appshell->url }}"><img src="{{ $appshell->logoUri ?: '/img/trident.svg' }}" class="logo" alt="{{ $appshell->name }}" title="{{ $appshell->name }} Home" /></a>
         <a href="#" class="app-selected" title="CRM"><i class="fa-light fa-people-group"></i></a>
+        @foreach($appshellMenu->items->roots() as $app)
+            @unless('settings_group' === $app->name)
+            <a href="#" title="{{ $app->title }}">
+                <i class="fa-light fa-{{ $app->data('icon') ?? 'arrow-left' }}"></i>
+            </a>
+            @endunless
+        @endforeach
     </nav>
 
     <nav class="sidebar-apps-secondary">
