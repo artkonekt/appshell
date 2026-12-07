@@ -24,9 +24,9 @@ class Actions implements Widget
     use RendersThemedWidget;
     use ResolvesSubstitutions;
 
-    private array $actions;
-
     protected ?Widget $parent = null;
+
+    private array $actions;
 
     public function __construct(Theme $theme, array $actions)
     {
