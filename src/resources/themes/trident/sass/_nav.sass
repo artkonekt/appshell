@@ -8,9 +8,9 @@
   --nav-link-padding-x: .5rem
   --nav-link-padding-y: .25rem
   --nav-link-font-weight: 500
-  --nav-link-color: $color-text-lighter
-  --nav-link-hover-color: $color-text
-  --nav-link-disabled-color: $color-light-text
+  --nav-link-color: #{$color-text-lighter}
+  --nav-link-hover-color: #{$color-text}
+  --nav-link-disabled-color: #{$color-light-text}
   // scss-docs-end nav-css-vars
 
   display: flex
@@ -26,6 +26,7 @@
   font-size: $font-size-sm
   font-weight: var(--nav-link-font-weight)
   color: var(--nav-link-color)
+  text-decoration: none
   background: none
   border: 0
 
@@ -43,3 +44,23 @@
     color: var(--nav-link-disabled-color)
     pointer-events: none
     cursor: default
+
+// Tabs
+
+.nav-tabs
+  --nav-link-color: #{$color-secondary-text}
+
+  .nav-link
+    border-bottom: 2px solid transparent
+
+    &.active
+      color: $color-text
+      border-bottom-color: $color-text
+
+// Tab panes
+
+.tab-content > .tab-pane
+  display: none
+
+.tab-content > .active
+  display: block

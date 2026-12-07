@@ -1,8 +1,8 @@
 /**
- * Trident Theme - Bootstrap 5.3 compatible Vanilla JavaScript Components (Modal, Dropdown, Toast)
+ * Trident Theme - Bootstrap 5.3 compatible Vanilla JavaScript Components (Modal, Dropdown, Toast, Tab)
  *
  * Implements full modal and dropdown functionality compatible with Bootstrap 5.3 markup & data attributes:
- * - data-bs-toggle="modal" / data-bs-toggle="dropdown"
+ * - data-bs-toggle="modal" / data-bs-toggle="dropdown" / data-bs-toggle="tab|pill"
  * - data-bs-target="#id" / href="#id"
  * - data-bs-dismiss="modal"
  * - data-bs-backdrop="true|false|static"
@@ -16,6 +16,7 @@
  * - show.bs.modal / shown.bs.modal / hide.bs.modal / hidden.bs.modal / hidePrevented.bs.modal
  * - show.bs.dropdown / shown.bs.dropdown / hide.bs.dropdown / hidden.bs.dropdown
  * - show.bs.toast / shown.bs.toast / hide.bs.toast / hidden.bs.toast
+ * - show.bs.tab / shown.bs.tab / hide.bs.tab / hidden.bs.tab
  */
 
 (() => {
@@ -1016,15 +1017,192 @@
         }
     });
 
-    // Expose Modal, Dropdown & Toast to global namespace for both standalone usage & Bootstrap compatibility
+    // ------------------------------------------------------------------------
+    // Tab
+    // ------------------------------------------------------------------------
+
+    const TAB_EVENT_KEY = '.bs.tab';
+    const TAB_EVENT_SHOW = `show${TAB_EVENT_KEY}`;
+    const TAB_EVENT_SHOWN = `shown${TAB_EVENT_KEY}`;
+    const TAB_EVENT_HIDE = `hide${TAB_EVENT_KEY}`;
+    const TAB_EVENT_HIDDEN = `hidden${TAB_EVENT_KEY}`;
+
+    const TAB_CLASS_NAME_ACTIVE = 'active';
+    const TAB_SELECTOR_DATA_TOGGLE = '[data-bs-toggle="tab"], [data-bs-toggle="pill"]';
+    const TAB_SELECTOR_TABLIST = '.nav, .list-group, [role="tablist"]';
+    const TAB_SELECTOR_ACTIVE = `.${TAB_CLASS_NAME_ACTIVE}[data-bs-toggle="tab"], .${TAB_CLASS_NAME_ACTIVE}[data-bs-toggle="pill"]`;
+
+    const tabInstances = new Map();
+
+    class Tab {
+        constructor(element) {
+            const targetElement = typeof element === 'string' ? document.querySelector(element) : element;
+            if (!targetElement) {
+                throw new TypeError(`Tab trigger element not found: ${element}`);
+            }
+
+            this._element = targetElement;
+            this._parent = this._element.closest(TAB_SELECTOR_TABLIST);
+
+            tabInstances.set(this._element, this);
+        }
+
+        static getInstance(element) {
+            const targetElement = typeof element === 'string' ? document.querySelector(element) : element;
+            return tabInstances.get(targetElement) || null;
+        }
+
+        static getOrCreateInstance(element) {
+            return this.getInstance(element) || new this(element);
+        }
+
+        show() {
+            const innerElem = this._element;
+            if (this._isActive(innerElem)) {
+                return;
+            }
+
+            const active = this._getActiveElem();
+            const hideEvent = active ? dispatchEvent(active, TAB_EVENT_HIDE, { relatedTarget: innerElem }) : null;
+            const showEvent = dispatchEvent(innerElem, TAB_EVENT_SHOW, { relatedTarget: active });
+
+            if (showEvent.defaultPrevented || (hideEvent && hideEvent.defaultPrevented)) {
+                return;
+            }
+
+            this._deactivate(active, innerElem);
+            this._activate(innerElem, active);
+        }
+
+        dispose() {
+            tabInstances.delete(this._element);
+            this._element = null;
+            this._parent = null;
+        }
+
+        _activate(element, relatedElem) {
+            if (!element) return;
+
+            element.classList.add(TAB_CLASS_NAME_ACTIVE, CLASS_NAME_SHOW);
+            element.removeAttribute('tabindex');
+            element.setAttribute('aria-selected', 'true');
+
+            const pane = getElementFromSelector(element);
+            if (pane) {
+                pane.classList.add(TAB_CLASS_NAME_ACTIVE, CLASS_NAME_SHOW);
+            }
+
+            dispatchEvent(element, TAB_EVENT_SHOWN, { relatedTarget: relatedElem });
+        }
+
+        _deactivate(element, relatedElem) {
+            if (!element) return;
+
+            element.classList.remove(TAB_CLASS_NAME_ACTIVE, CLASS_NAME_SHOW);
+            element.blur();
+            element.setAttribute('tabindex', '-1');
+            element.setAttribute('aria-selected', 'false');
+
+            const pane = getElementFromSelector(element);
+            if (pane) {
+                pane.classList.remove(TAB_CLASS_NAME_ACTIVE, CLASS_NAME_SHOW);
+            }
+
+            dispatchEvent(element, TAB_EVENT_HIDDEN, { relatedTarget: relatedElem });
+        }
+
+        _getChildren() {
+            if (!this._parent) return [this._element];
+
+            return Array.from(this._parent.querySelectorAll(TAB_SELECTOR_DATA_TOGGLE))
+                .filter((el) => el.closest(TAB_SELECTOR_TABLIST) === this._parent);
+        }
+
+        _getActiveElem() {
+            return this._getChildren().find((el) => el !== this._element && el.matches(TAB_SELECTOR_ACTIVE)) || null;
+        }
+
+        _isActive(element) {
+            return element.classList.contains(TAB_CLASS_NAME_ACTIVE);
+        }
+
+        // Arrow/Home/End keys move between tabs of the same tablist (WAI-ARIA tabs pattern, as in Bootstrap)
+        _keydown(event) {
+            if (!['ArrowLeft', 'ArrowRight', 'ArrowUp', 'ArrowDown', 'Home', 'End'].includes(event.key)) {
+                return;
+            }
+
+            event.stopPropagation();
+            event.preventDefault();
+
+            const children = this._getChildren().filter((el) => !el.disabled && !el.classList.contains('disabled'));
+            if (children.length === 0) return;
+
+            let next;
+            if (event.key === 'Home') {
+                next = children[0];
+            } else if (event.key === 'End') {
+                next = children[children.length - 1];
+            } else {
+                const isNext = ['ArrowRight', 'ArrowDown'].includes(event.key);
+                const index = children.indexOf(event.target);
+                const nextIndex = (index + (isNext ? 1 : -1) + children.length) % children.length;
+                next = children[nextIndex];
+            }
+
+            if (next) {
+                next.focus({ preventScroll: true });
+                Tab.getOrCreateInstance(next).show();
+            }
+        }
+    }
+
+    // Same rationale as with the dropdown: if the genuine Bootstrap JS is present, let it handle the tab data-api
+    const isTabDataApiHandledByBootstrap = () => {
+        const BootstrapTab = typeof window !== 'undefined' ? window.bootstrap?.Tab : undefined;
+
+        return typeof BootstrapTab === 'function'
+            && BootstrapTab !== Tab
+            && typeof BootstrapTab.VERSION === 'string';
+    };
+
+    document.addEventListener('click', (event) => {
+        if (isTabDataApiHandledByBootstrap()) return;
+
+        const trigger = event.target.closest(TAB_SELECTOR_DATA_TOGGLE);
+        if (!trigger) return;
+
+        if (['A', 'AREA'].includes(trigger.tagName)) {
+            event.preventDefault();
+        }
+
+        if (trigger.disabled || trigger.classList.contains('disabled')) {
+            return;
+        }
+
+        Tab.getOrCreateInstance(trigger).show();
+    });
+
+    document.addEventListener('keydown', (event) => {
+        if (isTabDataApiHandledByBootstrap()) return;
+
+        const trigger = event.target.closest?.(TAB_SELECTOR_DATA_TOGGLE);
+        if (!trigger) return;
+
+        Tab.getOrCreateInstance(trigger)._keydown(event);
+    });
+
+    // Expose Modal, Dropdown, Toast & Tab to global namespace for both standalone usage & Bootstrap compatibility
     if (typeof window !== 'undefined') {
         window.bootstrap = window.bootstrap || {};
         window.bootstrap.Modal = Modal;
         window.bootstrap.Dropdown = Dropdown;
         window.bootstrap.Toast = Toast;
+        window.bootstrap.Tab = Tab;
         window.Modal = Modal;
         window.Dropdown = Dropdown;
         window.Toast = Toast;
+        window.Tab = Tab;
     }
 
     if (typeof module !== 'undefined' && module.exports) {
@@ -1032,11 +1210,13 @@
             Modal,
             Dropdown,
             Toast,
-            default: { Modal, Dropdown, Toast }
+            Tab,
+            default: { Modal, Dropdown, Toast, Tab }
         };
         module.exports.Modal = Modal;
         module.exports.Dropdown = Dropdown;
         module.exports.Toast = Toast;
+        module.exports.Tab = Tab;
         module.exports.default = module.exports;
     }
 })();
