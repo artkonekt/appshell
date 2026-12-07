@@ -1,0 +1,39 @@
+// Layout for the public (guest) pages: login, password reset, invitations, etc.
+
+.appshell-public-layout
+  min-height: 100%
+  background-color: $purple-touch
+
+#appshell-public-main
+  display: flex
+  flex-direction: column
+  align-items: center
+  min-height: 100vh
+  padding: 3rem 1rem
+
+.public-brand
+  display: flex
+  flex-direction: column
+  align-items: center
+  gap: 1rem
+  margin-bottom: 2rem
+  text-align: center
+
+.public-brand-logo
+  width: 64px
+  max-width: 100%
+
+.public-brand-name
+  margin: 0
+  font-size: 1.25rem
+  font-weight: 300
+  letter-spacing: 2px
+  text-transform: uppercase
+
+// Mimics `.row.justify-content-center`, so that views written for the
+// default theme (eg. `<div class="col-md-8 col-lg-6">`) are centered
+.public-content
+  @extend .row
+  justify-content: center
+  width: 100%
+  max-width: 1140px

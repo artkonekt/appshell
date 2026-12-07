@@ -17,7 +17,7 @@
     <script src="https://kit.fontawesome.com/f2a94220aa.js" crossorigin="anonymous"></script>
 
     {!! icon_theme_assets() !!}
-    @include('appshell::layouts.default._header_includes')
+    @include('appshell::layouts.default._header_includes', ['appshellLayout' => 'private'])
 
     <!-- Scripts -->
     <script>
@@ -25,6 +25,7 @@
             'csrfToken' => csrf_token(),
         ]) !!};
     </script>
+    @stack('header-scripts')
 </head>
 <body class="appshell-layout">
 
@@ -51,10 +52,8 @@
 
     @include('trident::layouts._flash')
 
-</body>
-
 @stack('footer-scripts')
-@include('appshell::layouts.default._footer_includes')
+@include('appshell::layouts.default._footer_includes', ['appshellLayout' => 'private'])
 @yield('scripts')
 @stack('bottom')
 </body>

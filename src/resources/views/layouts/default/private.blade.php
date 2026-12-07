@@ -13,7 +13,7 @@
     @include('appshell::layouts.default._css')
     {!! icon_theme_assets() !!}
 
-    @include('appshell::layouts.default._header_includes')
+    @include('appshell::layouts.default._header_includes', ['appshellLayout' => 'private'])
 
     <!-- Scripts -->
     <script>
@@ -43,7 +43,7 @@
 @include('appshell::layouts.default._js')
 
 @include('appshell::layouts.default._scripts')
-@include('appshell::layouts.default._footer_includes')
+@include('appshell::layouts.default._footer_includes', ['appshellLayout' => 'private'])
 
 @stack('footer-scripts')
 </body>
