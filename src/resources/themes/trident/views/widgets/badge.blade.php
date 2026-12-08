@@ -1,0 +1,1 @@
+<span {!! collect($tagAttributes)->map(fn ($value, $attribute) => $attribute . '="' . e($value) . '"')->implode(' ') !!}><i class="label-chip-dot" style="background-color: {{ $dotColor }}"></i>{!! $content !!}</span>

@@ -98,6 +98,6 @@ trait CalculatesContextualColors
             }
         }
 
-        return new ColorAttributes(ThemeColor::NONE(), $style);
+        return new ColorAttributes(ThemeColor::NONE(), $style, $color);
     }
 }

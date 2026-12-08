@@ -22,10 +22,14 @@ final class ColorAttributes
 
     public ?string $style;
 
-    public function __construct(ThemeColor $themeColor, ?string $style)
+    /** The raw (non-theme) CSS color, eg. '#ff0000' or 'red' if it was explicitly given */
+    public ?string $color;
+
+    public function __construct(ThemeColor $themeColor, ?string $style, ?string $color = null)
     {
         $this->themeColor = $themeColor;
         $this->style = $style;
+        $this->color = $color;
     }
 
     public function isEmpty(): bool

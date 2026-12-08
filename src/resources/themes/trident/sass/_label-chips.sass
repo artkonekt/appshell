@@ -1,0 +1,43 @@
+// Label chips: compact, outlined pills with a colored dot (eg. issue labels)
+// The Trident theme renders the <x-appshell::badge> component as a label chip
+
+$label-chip-hover-bg: $color-light !default
+
+.label-chips
+  display: flex
+  flex-wrap: wrap
+  gap: .375rem
+  margin-top: .625rem
+
+.label-chips-list
+  display: contents
+
+.label-chip
+  display: inline-flex
+  align-items: center
+  gap: .375rem
+  height: 24px
+  padding: 0 .5rem
+  border: 1px solid $color-border
+  border-radius: .375rem
+  background: transparent
+  font-family: $font-base
+  font-size: $font-size-xs
+  font-weight: 500
+  color: $color-text-lighter
+  white-space: nowrap
+
+.label-chip-dot
+  width: 8px
+  height: 8px
+  border-radius: 50%
+  flex: none
+
+.label-chip-add
+  border-style: dashed
+  color: $color-secondary-text
+  cursor: pointer
+
+  &:hover
+    color: $color-text
+    background-color: $label-chip-hover-bg
