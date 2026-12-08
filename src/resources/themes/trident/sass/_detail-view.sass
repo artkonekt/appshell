@@ -1,0 +1,611 @@
+// Detail view: a record shown as a document (main column) with a property sidebar
+// eg. an issue page: title, description, sections & activity on the left, editable properties on the right
+@use "sass:color"
+
+$detail-view-aside-width: 300px !default
+$detail-view-column-max-width: 760px !default
+$property-label-width: 88px !default
+$detail-view-hover-bg: $color-light !default
+$detail-view-faint-text: color.adjust($color-secondary-text, $lightness: 15%) !default
+
+.detail-view
+  display: grid
+  grid-template-columns: minmax(0, 1fr) $detail-view-aside-width
+  align-items: start
+
+.detail-view-main
+  min-width: 0
+  padding: .5rem clamp(0px, 3vw, 2.5rem) 3rem 0
+
+.detail-view-column
+  max-width: $detail-view-column-max-width
+  margin: 0 auto
+
+.detail-view-aside
+  align-self: stretch
+  min-width: 0
+  padding: .5rem 0 1rem 1.25rem
+  border-left: 1px solid $color-border
+
+.detail-view-aside-inner
+  position: sticky
+  top: 1rem
+
+@include media-breakpoint-down(lg)
+  .detail-view
+    grid-template-columns: minmax(0, 1fr)
+
+  .detail-view-main
+    padding-right: 0
+
+  .detail-view-aside
+    order: -1
+    padding: 0 0 1rem 0
+    margin-bottom: 1.5rem
+    border-left: 0
+    border-bottom: 1px solid $color-border
+
+  .detail-view-aside-inner
+    position: static
+
+// Main column
+.detail-view-key
+  font-family: $font-mono
+  font-size: $font-size-xs
+  color: $color-secondary-text
+
+.detail-view-title
+  margin: 2px 0 0
+  font-family: $font-heading
+  font-size: 1.875rem
+  font-weight: 600
+  line-height: 1.2
+  letter-spacing: -.01em
+  color: $color-text
+  overflow-wrap: anywhere
+
+.detail-view-description
+  margin-top: 1.25rem
+  font-size: 1rem
+  line-height: 1.5
+  color: $color-text
+
+  > :first-child
+    margin-top: 0
+
+  > :last-child
+    margin-bottom: 0
+
+.detail-view-placeholder
+  color: $detail-view-faint-text
+
+// Click-to-edit surfaces (title, description)
+.is-editable
+  margin-left: -.5rem
+  margin-right: -.5rem
+  padding: .25rem .5rem
+  border-radius: $generic-border-radius
+  cursor: pointer
+  transition: background-color .15s ease-in-out
+
+  &:hover, &:focus-visible
+    background-color: $detail-view-hover-bg
+    outline: none
+
+// Sections
+.detail-section
+  margin-top: 1.75rem
+
+.detail-section-header
+  display: flex
+  align-items: center
+  justify-content: space-between
+  gap: .75rem
+  margin-bottom: .375rem
+
+.detail-section-title
+  margin: 0
+  font-family: $font-base
+  font-size: $font-size-sm
+  font-weight: 500
+  color: $color-secondary-text
+
+.detail-section-heading
+  display: inline
+  margin: 0
+  font-size: 1.0625rem
+  font-weight: 600
+  color: $color-text
+
+.detail-section-meta
+  margin-left: .5rem
+  font-size: $font-size-sm
+  color: $color-secondary-text
+  font-variant-numeric: tabular-nums
+
+.detail-empty
+  padding: .25rem 0
+  font-size: $font-size-sm
+  color: $detail-view-faint-text
+
+.detail-divider
+  height: 1px
+  margin: 2.25rem 0
+  background-color: $color-border
+
+.detail-dropzone
+  display: block
+  width: 100%
+  padding: .875rem
+  border: 1px dashed $color-border
+  border-radius: $generic-border-radius
+  background: transparent
+  font-family: $font-base
+  font-size: $font-size-sm
+  text-align: center
+  color: $detail-view-faint-text
+  transition: background-color .15s ease-in-out, border-color .15s ease-in-out
+
+  &:hover, &.is-dragover
+    background-color: $detail-view-hover-bg
+    border-color: $color-secondary-text
+    color: $color-secondary-text
+
+// A plain list of rows (linked items, attachments)
+.detail-list
+  margin: 0 0 .5rem
+  padding: 0
+  list-style: none
+
+.detail-list-group
+  margin: .5rem 0 .125rem
+  font-size: $font-size-xs
+  color: $color-secondary-text
+
+.detail-list-item
+  display: flex
+  align-items: center
+  gap: .5rem
+  min-height: 2rem
+  margin: 0 -.5rem
+  padding: .125rem .5rem
+  border-radius: $generic-border-radius
+  font-size: $font-size-sm
+
+  &:hover
+    background-color: $detail-view-hover-bg
+
+  form
+    margin: 0
+
+.detail-list-item-main
+  display: flex
+  align-items: center
+  gap: .5rem
+  flex: 1
+  min-width: 0
+  white-space: nowrap
+  overflow: hidden
+  text-overflow: ellipsis
+
+.detail-list-item-ref
+  font-weight: 500
+  color: $color-text
+
+.detail-list-item-hint
+  flex: none
+  font-size: $font-size-xs
+  color: $color-secondary-text
+  font-variant-numeric: tabular-nums
+
+.detail-list-item-icon
+  width: 18px
+  height: 18px
+  flex: none
+  object-fit: contain
+
+// Ghost button: no chrome until hovered
+.btn-ghost
+  color: $color-secondary-text
+  box-shadow: none
+
+  &:hover
+    color: $color-text
+    background-color: $detail-view-hover-bg
+    box-shadow: none
+
+// Label chips
+.label-chips
+  display: flex
+  flex-wrap: wrap
+  gap: .375rem
+  margin-top: .625rem
+
+.label-chips-list
+  display: contents
+
+.label-chip
+  display: inline-flex
+  align-items: center
+  gap: .375rem
+  height: 24px
+  padding: 0 .5rem
+  border: 1px solid $color-border
+  border-radius: .375rem
+  background: transparent
+  font-family: $font-base
+  font-size: $font-size-xs
+  font-weight: 500
+  color: $color-text-lighter
+  white-space: nowrap
+
+.label-chip-dot
+  width: 8px
+  height: 8px
+  border-radius: 50%
+  flex: none
+
+.label-chip-add
+  border-style: dashed
+  color: $color-secondary-text
+  cursor: pointer
+
+  &:hover
+    color: $color-text
+    background-color: $detail-view-hover-bg
+
+// Data table
+.detail-table-scroll
+  overflow-x: auto
+
+.detail-table
+  width: 100%
+  min-width: 520px
+  border-collapse: collapse
+  font-size: $font-size-sm
+
+  th
+    padding: .5rem
+    border-bottom: 1px solid $color-border
+    font-weight: 500
+    text-align: left
+    color: $color-secondary-text
+
+  td
+    padding: .625rem .5rem
+    border-bottom: 1px solid $color-border
+    vertical-align: top
+    color: $color-text
+
+  tbody tr:last-child td
+    border-bottom: 0
+
+  tbody tr:hover
+    background-color: $detail-view-hover-bg
+
+  ul, ol
+    margin: 0
+    padding-left: 1rem
+
+  p
+    margin: 0
+
+  .is-numeric
+    text-align: right
+    white-space: nowrap
+    font-variant-numeric: tabular-nums
+
+  .is-muted
+    color: $color-secondary-text
+    white-space: nowrap
+
+.avatar-name
+  display: inline-flex
+  align-items: center
+  gap: .5rem
+  white-space: nowrap
+
+.detail-flags
+  display: inline-flex
+  gap: .375rem
+  color: $detail-view-faint-text
+
+// Toggle switch
+.toggle-switch
+  display: inline-flex
+  align-items: center
+  gap: .5rem
+  margin: 0
+  font-size: $font-size-sm
+  color: $color-secondary-text
+  cursor: pointer
+  user-select: none
+
+  input
+    appearance: none
+    position: relative
+    width: 30px
+    height: 18px
+    margin: 0
+    border-radius: 9px
+    background-color: $color-border
+    cursor: pointer
+    transition: background-color .15s
+
+    &::after
+      content: ""
+      position: absolute
+      top: 2px
+      left: 2px
+      width: 14px
+      height: 14px
+      border-radius: 50%
+      background-color: $white
+      transition: transform .15s
+
+    &:checked
+      background-color: $color-primary
+
+      &::after
+        transform: translateX(12px)
+
+    &:focus-visible
+      outline: 2px solid $color-info
+      outline-offset: 1px
+
+// Activity timeline
+.timeline
+  position: relative
+  margin: .5rem 0 0
+  padding: 0
+  list-style: none
+
+  &::before
+    content: ""
+    position: absolute
+    top: .5rem
+    bottom: .5rem
+    left: 10px
+    width: 1px
+    background-color: $color-border
+
+.timeline-item
+  position: relative
+  display: flex
+  gap: .625rem
+  padding: .25rem 0 .75rem
+  font-size: $font-size-sm
+  color: $color-secondary-text
+
+.timeline-avatar
+  position: relative
+  z-index: 1
+  flex: none
+  width: 21px
+  height: 21px
+  border-radius: 50%
+  background-color: $white
+  box-shadow: 0 0 0 4px $white
+
+.timeline-body
+  flex: 1
+  min-width: 0
+  padding-top: 1px
+
+  p
+    display: inline
+    margin: 0
+
+.timeline-actor
+  font-weight: 500
+  color: $color-text
+
+.timeline-comment
+  margin-top: .375rem
+  padding: .5rem .75rem
+  border: 1px solid $color-border
+  border-radius: $generic-border-radius
+  font-size: $font-size-base
+  color: $color-text
+
+  p
+    display: block
+    margin: 0 0 .5rem
+
+  > :last-child
+    margin-bottom: 0
+
+// Comment composer
+.composer
+  display: flex
+  gap: .625rem
+  margin-top: .875rem
+
+.composer-avatar
+  flex: none
+  width: 28px
+  height: 28px
+
+.composer-box
+  flex: 1
+  min-width: 0
+  border: 1px solid $color-border
+  border-radius: .625rem
+  overflow: hidden
+  background-color: $white
+  transition: border-color .15s
+
+  &:focus-within
+    border-color: $color-secondary-text
+
+  textarea
+    display: block
+    width: 100%
+    min-height: 72px
+    padding: .625rem .75rem
+    border: 0
+    resize: vertical
+    background: transparent
+    font-family: $font-base
+    font-size: $font-size-base
+    color: $color-text
+    outline: none
+
+.composer-bar
+  display: flex
+  align-items: center
+  justify-content: space-between
+  padding: .375rem .5rem
+
+.composer-hint
+  font-size: $font-size-xs
+  color: $detail-view-faint-text
+
+// Property sidebar
+.property-group-title
+  display: flex
+  align-items: baseline
+  justify-content: space-between
+  gap: .5rem
+  margin: 0 0 .5rem
+  font-family: $font-base
+  font-size: $font-size-xs
+  font-weight: 500
+  color: $color-secondary-text
+
+.property-group-value
+  font-size: $font-size-sm
+  font-weight: 500
+  color: $color-text
+  font-variant-numeric: tabular-nums
+
+.property
+  position: relative
+  display: grid
+  grid-template-columns: $property-label-width minmax(0, 1fr)
+  align-items: center
+
+  .dropdown-menu
+    min-width: 200px
+    max-height: 60vh
+    overflow-y: auto
+
+.property-label
+  font-size: $font-size-sm
+  color: $color-secondary-text
+
+.property-value
+  display: flex
+  align-items: center
+  gap: .5rem
+  width: 100%
+  height: 32px
+  padding: 0 .5rem
+  border: 0
+  border-radius: .375rem
+  background: transparent
+  font-family: $font-base
+  font-size: $font-size-sm
+  text-align: left
+  color: $color-text
+  white-space: nowrap
+  overflow: hidden
+
+  > i
+    flex: none
+    width: 1em
+    text-align: center
+
+  img
+    flex: none
+
+a.property-value, button.property-value
+  cursor: pointer
+  transition: background-color .15s ease-in-out
+
+  &:hover, &:focus-visible, &.show
+    background-color: $detail-view-hover-bg
+    text-decoration: none
+    outline: none
+
+.property-text
+  overflow: hidden
+  text-overflow: ellipsis
+
+.property-hint
+  margin-left: auto
+  font-size: $font-size-xs
+  color: $color-secondary-text
+
+.property-placeholder
+  color: $detail-view-faint-text
+
+.property-separator
+  height: 1px
+  margin: 1.125rem 0
+  background-color: $color-border
+
+.property-meta
+  display: grid
+  gap: .375rem
+  font-size: $font-size-xs
+  color: $color-secondary-text
+
+  > div
+    display: flex
+    align-items: center
+    gap: .5rem
+
+  b
+    font-weight: 500
+    color: $color-text
+
+// Forms placed in dropdown menus
+.dropdown-form
+  display: flex
+  align-items: center
+  gap: .375rem
+  padding: .25rem .75rem
+  margin: 0
+
+  .form-control
+    flex: 1
+    min-width: 0
+
+.dropdown-item-danger
+  color: $color-danger
+
+.dropdown-item-icon
+  display: flex
+  align-items: center
+  gap: .5rem
+
+// Progress meter
+.meter
+  display: flex
+  height: 6px
+  margin-top: .5rem
+  border-radius: 3px
+  background-color: $color-light
+  overflow: hidden
+
+.meter-bar
+  height: 100%
+  background-color: $color-primary
+  transition: width .2s
+
+.meter-bar-danger
+  background-color: $color-danger
+
+.meter-legend
+  display: flex
+  justify-content: space-between
+  gap: .5rem
+  margin-top: .375rem
+  font-size: $font-size-xs
+  color: $color-secondary-text
+  font-variant-numeric: tabular-nums
+
+@media (prefers-reduced-motion: reduce)
+  .is-editable, .meter-bar, .toggle-switch input, .toggle-switch input::after
+    transition: none
