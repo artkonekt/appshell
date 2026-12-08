@@ -688,7 +688,7 @@
         // Toggle modal button clicked
         const toggleBtn = event.target.closest(SELECTOR_DATA_TOGGLE);
         if (toggleBtn) {
-            if (toggleBtn.tagName === 'A' || toggleBtn.tagName === 'BUTTON') {
+            if (['A', 'AREA'].includes(toggleBtn.tagName)) {
                 event.preventDefault();
             }
 
@@ -703,7 +703,7 @@
         // Dismiss modal button clicked
         const dismissBtn = event.target.closest(SELECTOR_DATA_DISMISS);
         if (dismissBtn) {
-            if (dismissBtn.tagName === 'A' || dismissBtn.tagName === 'BUTTON') {
+            if (['A', 'AREA'].includes(dismissBtn.tagName)) {
                 event.preventDefault();
             }
 
