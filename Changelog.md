@@ -9,6 +9,7 @@
 - Added the theme tester route, only available in local env, at `/_appshell/theme/`
 - Changed the Customer module requirement to 4.x
 - Added the `dismissable` attribute to the Alert component
+- Added support for the `onlyIf/onlyIfNot` directives on embedded url definitions on widgets
 - Completed the Trident Theme
 - Fixed the Trident dropdowns requiring two clicks to open when the Bootstrap JS is also loaded on the page
 

@@ -16,6 +16,7 @@ namespace Konekt\AppShell\Traits;
 
 use Illuminate\Support\Str;
 use Konekt\AppShell\Contracts\Widget;
+use Konekt\AppShell\Widgets\Concerns\SupportsConditionalRendering;
 
 trait ResolvesSubstitutions
 {
@@ -66,13 +67,14 @@ trait ResolvesSubstitutions
         }
 
         if (is_array($definition)) {
+            $checker = self::getOnTheFlyChecker($definition);
             if (array_key_exists('route', $definition)) {
-                return function ($data, Widget $widget) use ($definition) {
-                    return route($definition['route'], $widget->getParams($definition, $data));
+                return function ($data, Widget $widget) use ($definition, $checker) {
+                    return $checker->yes($data) ? route($definition['route'], $widget->getParams($definition, $data)) : null;
                 };
             } elseif (array_key_exists('path', $definition)) {
-                return function ($data, Widget $widget) use ($definition) {
-                    return url($definition['path'], $widget->getParams($definition, $data));
+                return function ($data, Widget $widget) use ($definition, $checker) {
+                    return $checker->yes($data) ? url($definition['path'], $widget->getParams($definition, $data)) : null;
                 };
             }
         }
@@ -80,5 +82,26 @@ trait ResolvesSubstitutions
         if (is_callable($definition)) {
             return $definition;
         }
+    }
+
+    private static function getOnTheFlyChecker(array $definition): object
+    {
+        $result = new class {
+            use SupportsConditionalRendering;
+
+            public function init(array $definition): void
+            {
+                $this->processRenderingConditions($definition);
+            }
+
+            public function yes($data): bool
+            {
+                return !$this->shouldNotRender($data);
+            }
+        };
+
+        $result->init($definition);
+
+        return $result;
     }
 }
