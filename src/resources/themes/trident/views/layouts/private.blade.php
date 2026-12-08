@@ -11,7 +11,8 @@
     <title>@yield('title') &middot; {{ $appshell->name }}</title>
 
     <!-- Styles -->
-    <link href="{{ $appshell->useMix ? mix('/build/trident.css') : asset('/build/trident.css') }}" media="all" type="text/css" rel="stylesheet" />
+    <link href="{{ encore('/build/trident.css') }}" media="all" type="text/css" rel="stylesheet" />
+{{--    <link href="{{ $appshell->useMix ? mix('/build/trident.css') : asset('/build/trident.css') }}" media="all" type="text/css" rel="stylesheet" />--}}
 
     <link rel="stylesheet" href="https://use.typekit.net/utx1hrc.css">
     <script src="https://kit.fontawesome.com/f2a94220aa.js" crossorigin="anonymous"></script>
@@ -48,7 +49,8 @@
         </div>
     </div>
 
-    <script src="{{ $appshell->useMix ? mix('/build/trident.js') : asset('/build/trident.js') }}"></script>
+{{--    <script src="{{ $appshell->useMix ? mix('/build/trident.js') : asset('/build/trident.js') }}"></script>--}}
+    <script src="{{ encore('/build/trident.js') }}"></script>
 
     @include('trident::layouts._flash')
 
