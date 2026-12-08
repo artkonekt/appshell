@@ -86,7 +86,7 @@ trait ResolvesSubstitutions
 
     private static function getOnTheFlyChecker(array $definition): object
     {
-        $result = new class {
+        $result = new class () {
             use SupportsConditionalRendering;
 
             public function init(array $definition): void
