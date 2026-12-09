@@ -95,16 +95,6 @@ class FilterSet implements Widget
         return $this->layout ??= new FilterBarLayout($this->filters, $this->baseUrl(), Request::query());
     }
 
-    /** The URL the filters get applied to: the current one if we're on the route, so that route params are kept */
-    protected function baseUrl(): string
-    {
-        if ('' === $this->route || Route::currentRouteName() === $this->route || !Route::has($this->route)) {
-            return URL::current();
-        }
-
-        return route($this->route);
-    }
-
     public function filters(): Filters
     {
         return $this->filters;
@@ -130,5 +120,15 @@ class FilterSet implements Widget
     public function asyncFragment(): ?string
     {
         return $this->asyncFragment;
+    }
+
+    /** The URL the filters get applied to: the current one if we're on the route, so that route params are kept */
+    protected function baseUrl(): string
+    {
+        if ('' === $this->route || Route::currentRouteName() === $this->route || !Route::has($this->route)) {
+            return URL::current();
+        }
+
+        return route($this->route);
     }
 }
