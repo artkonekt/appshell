@@ -32,11 +32,11 @@
         "laracasts/flash": "^3.2.1",
         "cviebrock/eloquent-sluggable": "^12.0|^13.0",
         "diglactic/laravel-breadcrumbs": "^10",
-        "laravel/framework": "^12.61.1|^13.12"
+        "laravel/framework": "^12.74|^13.44.1"
     },
     "require-dev": {
         "ext-sqlite3": "*",
-        "phpunit/phpunit": "^11.0",
+        "phpunit/phpunit": "^11.5.50",
         "orchestra/testbench": "^10.0|^11.0",
         "mockery/mockery": "^1.6.2"
     },
