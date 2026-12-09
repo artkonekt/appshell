@@ -54,12 +54,27 @@ $sidebar-drawer-zindex: 1045
       display: flex
       align-items: center
       justify-content: center
+      flex: 0 0 auto
       height: 58px
       line-height: 1
       > *
         flex: 0 0 auto
         padding: 0
         margin: 0
+    // Same for the logo: it has no size until the image is loaded, so it gets a fixed
+    // box, and logos that aren't square are fit inside it, instead of stretching it
+    &.sidebar-apps-logo
+      display: flex
+      align-items: center
+      justify-content: center
+      flex: 0 0 auto
+      height: 66px
+      > .logo
+        width: 32px
+        height: 32px
+        padding: 0
+        margin: 0
+        object-fit: contain
 
 .sidebar-apps-secondary
   flex: 1 1 auto
@@ -75,6 +90,7 @@ $sidebar-drawer-zindex: 1045
       display: flex
       align-items: center
       justify-content: center
+      flex: 0 0 auto
       height: 41px
       line-height: 1
 
