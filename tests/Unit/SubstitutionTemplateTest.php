@@ -98,12 +98,19 @@ class SubstitutionTemplateTest extends TestCase
     {
         return new class () {
             public int $count = 42;
+
             public float $amount = 12.5;
+
             public float $vat = 2.38;
+
             public string $currency = 'EUR';
+
             public bool $is_active = true;
+
             public ?string $nothing = null;
+
             public array $settings = ['color' => 'blue'];
+
             public object $address;
 
             public function __construct()

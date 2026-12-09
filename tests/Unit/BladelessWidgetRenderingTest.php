@@ -231,9 +231,13 @@ class BladelessWidgetRenderingTest extends TestCase
     {
         return new class () {
             public string $name = 'Fish & "Chips" <b>\'n\'</b>';
+
             public int $count = 7;
+
             public float $amount = 12.5;
+
             public ?string $nothing = null;
+
             public HtmlString $html;
 
             public function __construct()
