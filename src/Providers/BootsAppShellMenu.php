@@ -14,6 +14,8 @@ declare(strict_types=1);
 
 namespace Konekt\AppShell\Providers;
 
+use Illuminate\Routing\Events\RouteMatched;
+use Illuminate\Support\Facades\Event;
 use Konekt\Menu\Facades\Menu;
 
 trait BootsAppShellMenu
@@ -23,6 +25,16 @@ trait BootsAppShellMenu
         foreach ($this->config('menu') as $name => $config) {
             Menu::create($name, $config);
         }
+
+        // The menus are built during boot, so their items get activated against the
+        // request being present at that time. With Octane (or any long-running
+        // process) that's not the actual request, so it must be re-evaluated
+        $menuNames = array_keys($this->config('menu'));
+        Event::listen(RouteMatched::class, function () use ($menuNames) {
+            foreach ($menuNames as $name) {
+                Menu::get($name)?->refreshActivation();
+            }
+        });
 
         // Add default menu items to sidebar
         if ($appshellMenu = Menu::get('appshell')) {
