@@ -1757,6 +1757,7 @@
     //    FILTERSET_APPLY_DELAY ms. Until then, the filter set shows the pending state & has [data-filterset-pending]
     //  - Submitting the search field in the header and the [data-filterset-apply-now] links (eg. "Clear all")
     //    apply the pending changes right away
+    //  - If the filter set has a single filter only, there's nothing to wait for, so its changes apply right away
     // ------------------------------------------------------------------------
 
     const isEditable = (element) => !!element && (element.isContentEditable || ['INPUT', 'TEXTAREA', 'SELECT'].includes(element.tagName));
@@ -1774,6 +1775,9 @@
     const findAsyncFilterset = (name) => document.querySelector(`[data-filterset-async="${CSS.escape(name)}"]`);
 
     const hasAsyncFilterset = (name) => null !== findAsyncFilterset(name);
+
+    const hasSingleFilter = (filterset) => 1 === filterset
+        .querySelectorAll('[data-filterset-chip], [data-filterset-segmented], [data-filterset-search-field]').length;
 
     const canonicalUrl = (url) => {
         const result = new URL(url, window.location.href);
@@ -2063,8 +2067,9 @@
 
         clearTimeout(pending.timer);
         pending.timer = null;
-        if (!findAsyncFilterset(name)?.querySelector(`${SELECTOR_DROPDOWN_TOGGLE}[aria-expanded="true"]`)) {
-            pending.timer = setTimeout(() => applyFilterChanges(name), FILTERSET_APPLY_DELAY);
+        const filterset = findAsyncFilterset(name);
+        if (!filterset?.querySelector(`${SELECTOR_DROPDOWN_TOGGLE}[aria-expanded="true"]`)) {
+            pending.timer = setTimeout(() => applyFilterChanges(name), filterset && hasSingleFilter(filterset) ? 0 : FILTERSET_APPLY_DELAY);
         }
     };
 
@@ -2082,12 +2087,12 @@
         mergeFilterChange(pending.url, baseUrlOf(filterset), url, element);
         reflectFilterChanges(filterset, pending.url);
 
-        if (applyNow) {
+        closeDropdownOf(element); // Picking an option closes its popover
+        if (applyNow || hasSingleFilter(filterset)) {
             applyFilterChanges(name);
             return;
         }
 
-        closeDropdownOf(element); // Picking an option closes its popover
         scheduleFilterChanges(name);
     };
 
