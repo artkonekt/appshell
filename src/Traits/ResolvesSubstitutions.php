@@ -14,9 +14,9 @@ declare(strict_types=1);
 
 namespace Konekt\AppShell\Traits;
 
-use Illuminate\Support\Str;
 use Konekt\AppShell\Contracts\Widget;
 use Konekt\AppShell\Widgets\Concerns\SupportsConditionalRendering;
+use Konekt\AppShell\Widgets\Support\SubstitutionTemplate;
 
 trait ResolvesSubstitutions
 {
@@ -35,29 +35,7 @@ trait ResolvesSubstitutions
 
     protected function resolveSubstitutions(string $parameter, $model)
     {
-        if ('$model' === $parameter) {
-            return $model;
-        }
-
-        // There's exactly one model and nothing else in the parameter
-        // This way the data type of the given field/method remains
-        // intact. preg_replace_callback converts them to string
-        if (preg_match('/^\$model\.[a-zA-Z0-9()_\.]+$/', $parameter)) {
-            $tokens = explode('.', $parameter);
-            unset($tokens[0]); // Remove "$model" from tokens
-
-            return $this->getRawData($model, implode('.', $tokens));
-        }
-
-        if (Str::contains($parameter, '$model.')) {
-            return preg_replace_callback(
-                '/\$model\.([a-zA-Z0-9()_\.]+)/',
-                fn ($matches) => $this->getRawData($model, $matches[1]),
-                $parameter
-            );
-        }
-
-        return $parameter;
+        return SubstitutionTemplate::of($parameter)->resolve($model);
     }
 
     private static function makeCallable($definition): callable
@@ -82,6 +60,8 @@ trait ResolvesSubstitutions
         if (is_callable($definition)) {
             return $definition;
         }
+
+        // What if neither, huh??
     }
 
     private static function getOnTheFlyChecker(array $definition): object

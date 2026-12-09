@@ -18,6 +18,8 @@
 - Fixed the Trident dropdowns requiring two clicks to open when the Bootstrap JS is also loaded on the page
 - Added the `color` (hex) and `classic` attributes to the Badge component
 - Added the `classic` option to the Badge widget
+- Improved view rendering performance by registering the theme view composer as a static closure (the composer object is no longer resolved via the container for every view)
+- Improved widget rendering performance by parsing the `$model.*` substitution templates and data paths only once
 - Added the Section component (a borderless card alternative) and the page rail, stat strip, segmented control, item list, accent item and date tile styles to the Trident theme
 - Added the Placeholder component and the Bootstrap 5.3 compatible placeholder (loading skeleton) styles to the Trident theme
 - Added Apps: root menu items with children are apps (opt-out with `data('app', false)`), shown in the Trident app bar; their items make up the sidebar menu. Available via `helper('apps')`
