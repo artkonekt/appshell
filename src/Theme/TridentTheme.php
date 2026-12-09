@@ -36,16 +36,16 @@ class TridentTheme implements Theme
     ];
 
     private array $themeColors = [
-        ThemeColor::PRIMARY => '#146EBE',
+        ThemeColor::PRIMARY => '#041727',
         ThemeColor::SECONDARY => '#E8E8E4',
-        ThemeColor::INFO => '#75A0D2',
+        ThemeColor::INFO => '#146EBE',
         ThemeColor::SUCCESS => '#9593C4',
         ThemeColor::WARNING => '#FFB072',
         ThemeColor::DANGER => '#CF5F89',
         ThemeColor::TEXT => '#0D1D32',
         ThemeColor::DARK => '#0D1D32',
-        ThemeColor::LIGHT => '#F2EFFE',
-        ThemeColor::MUTED => '#F2EFFE',
+        ThemeColor::LIGHT => '#F1F0F0',
+        ThemeColor::MUTED => '#c6bfc7',
         ThemeColor::NONE => '#444444',
     ];
 
