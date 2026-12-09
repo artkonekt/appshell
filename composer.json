@@ -22,7 +22,7 @@
         "konekt/customer": "^4.0",
         "konekt/address": "^3.7",
         "konekt/user": "^3.0",
-        "konekt/acl": "^2.3",
+        "konekt/acl": "^2.4",
         "konekt/menu": "^1.15",
         "konekt/gears": "^1.12",
         "konekt/enum": "^4.1",

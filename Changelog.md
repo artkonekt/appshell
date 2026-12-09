@@ -6,7 +6,7 @@
 - Dropped PHP 8.3 support
 - Added PHP 8.6 support
 - Changed the minimum Laravel versions to v12.74 and v13.44.1, respectively
-- Changed the minimum ACL version to v2.3 (brings a significant performance gain)
+- Changed the minimum ACL version to v2.4 (brings a significant performance gain)
 - BC: Added the `setParent()` method to the `Widget` interface
 - Removed the default logo (/images/appshell/logo.svg) from the default config
 - Added the theme tester route, only available in local env, at `/_appshell/theme/`
