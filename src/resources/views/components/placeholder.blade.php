@@ -1,0 +1,1 @@
+<{{ $tag }} {{ $attributes->merge(array_filter(['aria-hidden' => 'true', 'style' => $widthStyle()]))->class(array_filter(['placeholder', $columnClass(), $sizeClass(), $variantClass()])) }}></{{ $tag }}>
