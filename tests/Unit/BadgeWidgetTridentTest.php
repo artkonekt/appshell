@@ -26,7 +26,7 @@ class BadgeWidgetTridentTest extends TestCase
         $html = trim(Badge::create(new TridentTheme(), ['text' => 'Hot Deal'])->render());
 
         $this->assertStringStartsWith('<span class="label-chip">', $html);
-        $this->assertStringContainsString('<i class="label-chip-dot" style="background-color: #146ebe"></i>Hot Deal</span>', $html);
+        $this->assertStringContainsString('<i class="label-chip-dot" style="background-color: #041727"></i>Hot Deal</span>', $html);
         $this->assertStringNotContainsString('badge', $html);
     }
 
