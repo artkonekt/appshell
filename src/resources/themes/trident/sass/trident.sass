@@ -48,6 +48,31 @@
   min-width: 0
   padding-left: 24px
 
+.page-header-tools
+  display: flex
+  align-items: center
+  gap: .25rem
+  padding-left: 24px
+
+.page-header-tool
+  display: inline-flex
+  align-items: center
+  justify-content: center
+  width: 2rem
+  height: 2rem
+  padding: 0
+  color: $color-secondary-text
+  background-color: transparent
+  border: 0
+  border-radius: $generic-border-radius
+  line-height: 1
+
+  &:hover,
+  &:focus,
+  &[aria-expanded="true"]
+    color: $color-text
+    background-color: $purple-touch-darker
+
 .page-search
   position: relative
   width: 100%
