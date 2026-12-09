@@ -19,6 +19,7 @@
 - Added Apps: root menu items with children are apps (opt-out with `data('app', false)`), shown in the Trident app bar; their items make up the sidebar menu. Available via `helper('apps')`
 - Added the `icon`, `placement` (`primary`/`secondary`) and `home` menu item data for apps; the Settings app is placed at the bottom of the app bar
 - Changed the CRM menu group icon to `users`
+- Updated the Tabler icon to v3.56.0 + added display inline-block to it
 
 ## 4.19.0
 ##### 2026-07-28
