@@ -24,7 +24,7 @@
         "konekt/user": "^3.0",
         "konekt/acl": "^2.4",
         "konekt/menu": "^1.15",
-        "konekt/gears": "^1.12",
+        "konekt/gears": "^1.16",
         "konekt/enum": "^4.1",
         "konekt/enum-eloquent": "^1.8.1",
         "konekt/xtend": "^2.0",
