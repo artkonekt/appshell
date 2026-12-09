@@ -2,7 +2,7 @@
     <div class="mb-2 row">
         <label class="col-form-label col-md-2">{{ __('Address for') }}:</label>
 
-        <div class="col-md-10 col-form-label fw-bold">{{ $for->name }}</div>
+        <div class="col-md-10 col-form-label fw-bolder">{{ $for->name }}</div>
         {{ Form::hidden('for', shorten(get_class($for))) }}
         {{ Form::hidden('forId', $for->id) }}
     </div>

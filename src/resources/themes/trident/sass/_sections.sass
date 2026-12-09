@@ -1,0 +1,120 @@
+@use "sass:color"
+
+// Sections: borderless content blocks, separated by whitespace instead of boxes
+// Rendered by the <x-appshell::section> component
+
+$section-spacing: 2rem !default
+$rail-bg: color.mix($purple-touch, $white, 55%) !default
+$rail-width: 320px !default
+
+.section
+  margin-bottom: $section-spacing
+
+.section-header
+  display: flex
+  align-items: center
+  flex-wrap: wrap
+  gap: .5rem .75rem
+  min-height: 2rem
+  margin-bottom: .75rem
+
+.section-title
+  flex: 1 1 auto
+  display: flex
+  align-items: center
+  gap: .5rem
+  margin: 0
+  font-family: $font-base
+  font-size: $font-size-xs
+  font-weight: 600
+  letter-spacing: .08em
+  line-height: 1.25rem
+  text-transform: uppercase
+  color: $color-secondary-text
+
+  .badge
+    letter-spacing: 0
+    text-transform: none
+
+.section-actionbar
+  display: flex
+  align-items: center
+  flex-wrap: wrap
+  gap: .5rem
+  flex: 0 1 auto
+
+.section-legend
+  display: flex
+  align-items: center
+  gap: .875rem
+  font-size: $font-size-xs
+  color: $color-secondary-text
+
+.section-legend-item
+  display: inline-flex
+  align-items: center
+  gap: .375rem
+
+.section-legend-swatch
+  width: 10px
+  height: 10px
+  border-radius: 3px
+
+// Page intro (greeting/title area at the top of a page's content)
+.page-intro
+  margin-bottom: 1.5rem
+
+.page-intro-title
+  margin: 0
+  font-size: 1.5rem
+  line-height: 1.2
+  color: $color-text
+
+.page-intro-subtitle
+  margin: .25rem 0 0
+  color: $color-secondary-text
+
+// Page with a right rail: the main content + a tinted sidebar flush to the right edge of the workarea
+.page-with-rail
+  display: grid
+  grid-template-columns: minmax(0, 1fr)
+
+.page-main
+  min-width: 0
+
+.page-rail
+  min-width: 0
+
+  .section
+    margin-bottom: 1.75rem
+
+  // The sections can be wrapped (eg. in htmx reload containers)
+  > :last-child,
+  > :last-child > .section:last-child
+    margin-bottom: 0
+
+@include media-breakpoint-up(xl)
+  .page-with-rail
+    grid-template-columns: minmax(0, 1fr) $rail-width
+    // Cancel the paddings/margins of the content area, so that the rail reaches the edges
+    margin: -1rem -24px -24px 0
+
+  .page-main
+    padding: 1.5rem 2rem 1.5rem 0
+
+  .page-rail
+    padding: 1.5rem 1.25rem
+    background-color: $rail-bg
+    border-left: 1px solid $color-border
+
+    .timeline-avatar
+      box-shadow: 0 0 0 4px $rail-bg
+
+// An empty state placeholder for lists and sections
+.empty-state
+  padding: 1rem
+  border: 1px dashed $color-border
+  border-radius: $generic-border-radius
+  text-align: center
+  font-size: $font-size-sm
+  color: $color-secondary-text

@@ -18,10 +18,10 @@
                 {!! icon($icon) !!}
             @endif
         </div>
-        <div class="fs-4 mb-0 fw-bold text-uppercase {{ $titleClass ?? '' }}">
+        <div class="fs-4 mb-0 fw-bolder text-uppercase {{ $titleClass ?? '' }}">
             {{ $slot }}
         </div>
-        <small class="text-uppercase fw-bold" style="{{$secondaryStyle}}">{{ $subtitle }}</small>
+        <small class="text-uppercase fw-bolder" style="{{$secondaryStyle}}">{{ $subtitle }}</small>
         {{ $body ?? '' }}
     </div>
 </div>

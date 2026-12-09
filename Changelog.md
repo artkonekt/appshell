@@ -14,6 +14,7 @@
 - Fixed the Trident dropdowns requiring two clicks to open when the Bootstrap JS is also loaded on the page
 - Added the `color` (hex) and `classic` attributes to the Badge component
 - Added the `classic` option to the Badge widget
+- Added the Section component (a borderless card alternative) and the page rail, stat strip, segmented control, item list, accent item and date tile styles to the Trident theme
 
 ## 4.19.0
 ##### 2026-07-28

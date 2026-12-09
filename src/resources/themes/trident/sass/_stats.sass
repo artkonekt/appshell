@@ -1,0 +1,111 @@
+@use "sass:color"
+
+// Stat strip: a row of key figures with a meter showing the actual vs. the expected value
+
+.stat-strip
+  display: grid
+  grid-template-columns: repeat(auto-fit, minmax(170px, 1fr))
+  gap: 1px
+  overflow: hidden
+  background-color: $color-border
+  border: 1px solid $color-border
+  border-radius: $generic-border-radius
+
+.stat
+  min-width: 0
+  padding: .875rem 1rem
+  background-color: $white
+
+.stat-label
+  font-size: $font-size-sm
+  color: $color-secondary-text
+
+.stat-value
+  margin: .125rem 0 .625rem
+  font-family: $font-heading
+  font-size: 1.5rem
+  font-weight: 600
+  line-height: 1.2
+  font-variant-numeric: tabular-nums
+  color: $color-text
+
+.stat-unit
+  margin-left: .25rem
+  font-family: $font-base
+  font-size: $font-size-sm
+  font-weight: 400
+  color: $color-secondary-text
+
+.stat-meter
+  position: relative
+  height: 6px
+  border-radius: 3px
+  background-color: $color-light
+
+.stat-meter-bar
+  position: absolute
+  top: 0
+  bottom: 0
+  left: 0
+  max-width: 100%
+  border-radius: inherit
+  background-color: $color-primary
+
+  &.is-info
+    background-color: $color-info
+  &.is-success
+    background-color: $color-success
+  &.is-warning
+    background-color: $color-warning
+  &.is-danger
+    background-color: $color-danger
+
+.stat-meter-marker
+  position: absolute
+  top: -3px
+  bottom: -3px
+  width: 2px
+  margin-left: -1px
+  border-radius: 1px
+  background-color: $color-text
+  opacity: .45
+
+.stat-note
+  display: flex
+  align-items: center
+  gap: .375rem
+  margin-top: .625rem
+  font-size: $font-size-xs
+  color: $color-secondary-text
+
+// Small, tinted pill for deltas and short statuses (eg. "on track", "−2.1h", "3 live")
+=status-pill-variant($color)
+  color: color.adjust($color, $lightness: -18%)
+  background-color: color.change($color, $alpha: .16)
+
+.status-pill
+  display: inline-flex
+  align-items: center
+  gap: .25rem
+  padding: .125rem .5rem
+  border-radius: 50rem
+  font-size: $font-size-xxs
+  font-weight: 600
+  line-height: 1rem
+  white-space: nowrap
+  font-variant-numeric: tabular-nums
+  +status-pill-variant($color-secondary-text)
+
+  &.is-primary
+    +status-pill-variant($color-primary)
+  &.is-info
+    +status-pill-variant($color-info)
+  &.is-success
+    +status-pill-variant($color-success)
+  &.is-warning
+    +status-pill-variant($color-warning)
+  &.is-danger
+    +status-pill-variant($color-danger)
+
+.tabular-nums
+  font-variant-numeric: tabular-nums

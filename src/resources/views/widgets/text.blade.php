@@ -1,6 +1,6 @@
 <?php
 if ($bold) {
-    $tagAttributes['class'] = ($tagAttributes['class'] ?? '') . 'fw-bold';
+    $tagAttributes['class'] = ($tagAttributes['class'] ?? '') . 'fw-bolder';
 }
 if (!$color->themeColor->isNone() ) {
     $tagAttributes['class'] = ($tagAttributes['class'] ?? '') . 'text-' . $color->themeColor->value();

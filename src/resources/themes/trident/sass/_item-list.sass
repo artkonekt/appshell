@@ -1,0 +1,237 @@
+// Item list: lightweight rows as a modern alternative of tables (title + meta + aside)
+
+.item-list
+  margin: 0
+  padding: 0
+  list-style: none
+  border-top: 1px solid $color-border
+
+.item-row
+  display: flex
+  align-items: center
+  gap: .75rem
+  padding: .625rem .5rem
+  border-bottom: 1px solid $color-border
+  transition: background-color .15s
+
+  &:hover
+    background-color: rgba($color-light, .6)
+
+.item-list-plain
+  border-top: 0
+
+  .item-row
+    padding-left: 0
+    padding-right: 0
+    border-bottom: 0
+
+    &:hover
+      background-color: transparent
+
+.item-row-main
+  flex: 1 1 auto
+  min-width: 0
+
+.item-row-title
+  font-weight: 500
+  color: $color-text
+
+  a
+    color: inherit
+
+.item-row-id
+  margin-left: .375rem
+  font-size: $font-size-sm
+  color: $color-secondary-text
+  font-variant-numeric: tabular-nums
+
+.item-row-meta
+  display: flex
+  align-items: center
+  flex-wrap: wrap
+  gap: .125rem .5rem
+  margin-top: .125rem
+  font-size: $font-size-sm
+  color: $color-secondary-text
+
+  a
+    color: inherit
+
+.item-row-aside
+  display: flex
+  align-items: center
+  justify-content: flex-end
+  flex-wrap: wrap
+  gap: .375rem
+  flex: 0 1 auto
+
+  .label-chips
+    margin: 0
+
+.item-row-avatar
+  display: flex
+  flex: none
+
+.item-list-more
+  display: inline-block
+  margin-top: .625rem
+  padding: 0
+  border: 0
+  background: transparent
+  font-family: $font-base
+  font-size: $font-size-sm
+  font-weight: 500
+  color: $color-info
+  cursor: pointer
+
+  &:hover
+    text-decoration: underline
+
+@include media-breakpoint-down(md)
+  .item-row-aside.is-collapsible
+    display: none
+
+// Small colored square, eg. a project's color
+.color-dot
+  display: inline-block
+  flex: none
+  width: 8px
+  height: 8px
+  border-radius: 2px
+  background-color: $color-primary
+
+// Placeholder for a missing avatar
+.avatar-placeholder
+  display: inline-block
+  flex: none
+  border: 1px dashed $color-muted-text
+  border-radius: 50%
+
+// A pulsing dot signalling something live/running
+.live-dot
+  position: relative
+  display: inline-block
+  flex: none
+  width: 8px
+  height: 8px
+  border-radius: 50%
+  background-color: $color-success
+
+  &::after
+    content: ""
+    position: absolute
+    inset: -3px
+    border-radius: 50%
+    background-color: $color-success
+    opacity: .35
+    animation: live-dot-pulse 2s ease-out infinite
+
+@keyframes live-dot-pulse
+  0%
+    transform: scale(.6)
+    opacity: .5
+  100%
+    transform: scale(1.6)
+    opacity: 0
+
+@media (prefers-reduced-motion: reduce)
+  .live-dot::after
+    animation: none
+
+// Accent item: a compact tile with a colored edge (eg. a running session colored by its project)
+.accent-item
+  position: relative
+  display: flex
+  align-items: center
+  gap: .625rem
+  padding: .625rem .75rem .625rem 1rem
+  overflow: hidden
+  background-color: $white
+  border: 1px solid $color-border
+  border-radius: $generic-border-radius
+
+  &::before
+    content: ""
+    position: absolute
+    top: 0
+    bottom: 0
+    left: 0
+    width: 3px
+    background-color: var(--accent-color, #{$color-primary})
+
+  + .accent-item
+    margin-top: .5rem
+
+.accent-item-body
+  flex: 1 1 auto
+  min-width: 0
+
+.accent-item-title
+  display: block
+  overflow: hidden
+  font-weight: 500
+  color: $color-text
+  white-space: nowrap
+  text-overflow: ellipsis
+
+.accent-item-meta
+  overflow: hidden
+  font-size: $font-size-sm
+  color: $color-secondary-text
+  white-space: nowrap
+  text-overflow: ellipsis
+
+  a
+    color: inherit
+
+.accent-item-aside
+  display: flex
+  align-items: center
+  gap: .5rem
+  flex: none
+  font-size: $font-size-sm
+  font-weight: 600
+  color: $color-text
+  font-variant-numeric: tabular-nums
+
+// Date tile: a tiny calendar sheet (month + day)
+.date-tile
+  flex: none
+  width: 40px
+  overflow: hidden
+  border: 1px solid $color-border
+  border-radius: $generic-border-radius
+  background-color: $white
+  text-align: center
+
+.date-tile-month
+  display: block
+  padding: 1px 0
+  background-color: $color-primary
+  font-size: .5625rem
+  font-weight: 700
+  letter-spacing: .06em
+  line-height: .875rem
+  text-transform: uppercase
+  color: $white
+
+.date-tile-day
+  display: block
+  padding: 1px 0 2px
+  font-family: $font-heading
+  font-size: 1rem
+  font-weight: 600
+  line-height: 1.25rem
+  color: $color-text
+
+// Day/group heading inside an activity timeline
+.timeline-heading
+  margin: 1rem 0 .375rem
+  font-size: $font-size-xxs
+  font-weight: 600
+  letter-spacing: .06em
+  text-transform: uppercase
+  color: $color-secondary-text
+
+  &:first-child
+    margin-top: 0
