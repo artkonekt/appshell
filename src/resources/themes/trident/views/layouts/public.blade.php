@@ -15,7 +15,6 @@
 {{--    <link href="{{ $appshell->useMix ? mix('/build/trident.css') : asset('/build/trident.css') }}" media="all" type="text/css" rel="stylesheet" />--}}
 
     <link rel="stylesheet" href="https://use.typekit.net/utx1hrc.css">
-    <script src="https://kit.fontawesome.com/f2a94220aa.js" crossorigin="anonymous"></script>
 
     {!! icon_theme_assets() !!}
     @include('appshell::layouts.default._header_includes', ['appshellLayout' => 'public'])

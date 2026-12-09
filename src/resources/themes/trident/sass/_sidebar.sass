@@ -48,6 +48,18 @@ $sidebar-drawer-zindex: 1045
       width: 32px
       padding: 17px 0
       margin: 0 auto
+    // The size of the app links must not depend on the icon. Icon libraries style (or replace)
+    // the icon element only once their CSS/JS has loaded, and the bar would jump until then
+    &[data-app]
+      display: flex
+      align-items: center
+      justify-content: center
+      height: 58px
+      line-height: 1
+      > *
+        flex: 0 0 auto
+        padding: 0
+        margin: 0
 
 .sidebar-apps-secondary
   flex: 1 1 auto
@@ -58,6 +70,13 @@ $sidebar-drawer-zindex: 1045
     padding-top: 17px
     &.app-selected, &:hover
       color: $color-text
+    // Fixed size, so that the bar doesn't jump while the icon library is loading (see primary apps)
+    &[data-app]
+      display: flex
+      align-items: center
+      justify-content: center
+      height: 41px
+      line-height: 1
 
 // The account menu sits at the bottom of the app bar: open it to the right,
 // with its bottom edge aligned to the avatar so it grows upwards
