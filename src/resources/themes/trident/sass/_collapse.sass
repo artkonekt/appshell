@@ -1,0 +1,21 @@
+// Bootstrap 5.3 compatible collapse
+// The JS toggles .collapse/.collapsing/.show and sets the inline height (or width) during the transition
+
+.collapse
+  &:not(.show)
+    display: none
+
+.collapsing
+  height: 0
+  overflow: hidden
+  +transition($transition-collapse)
+
+  &.collapse-horizontal
+    width: 0
+    height: auto
+    +transition($transition-collapse-width)
+
+@media (prefers-reduced-motion: reduce)
+  .collapsing,
+  .collapsing.collapse-horizontal
+    transition: none

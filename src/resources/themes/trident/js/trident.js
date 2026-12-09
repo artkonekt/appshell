@@ -1,8 +1,9 @@
 /**
- * Trident Theme - Bootstrap 5.3 compatible Vanilla JavaScript Components (Modal, Dropdown, Toast, Tab)
+ * Trident Theme - Bootstrap 5.3 compatible Vanilla JavaScript Components (Modal, Dropdown, Toast, Tab, Collapse)
  *
  * Implements full modal and dropdown functionality compatible with Bootstrap 5.3 markup & data attributes:
- * - data-bs-toggle="modal" / data-bs-toggle="dropdown" / data-bs-toggle="tab|pill"
+ * - data-bs-toggle="modal" / data-bs-toggle="dropdown" / data-bs-toggle="tab|pill" / data-bs-toggle="collapse"
+ * - data-bs-parent="#accordion" (collapse)
  * - data-bs-target="#id" / href="#id"
  * - data-bs-dismiss="modal"
  * - data-bs-backdrop="true|false|static"
@@ -17,6 +18,7 @@
  * - show.bs.dropdown / shown.bs.dropdown / hide.bs.dropdown / hidden.bs.dropdown
  * - show.bs.toast / shown.bs.toast / hide.bs.toast / hidden.bs.toast
  * - show.bs.tab / shown.bs.tab / hide.bs.tab / hidden.bs.tab
+ * - show.bs.collapse / shown.bs.collapse / hide.bs.collapse / hidden.bs.collapse
  */
 
 (() => {
@@ -1192,17 +1194,300 @@
         Tab.getOrCreateInstance(trigger)._keydown(event);
     });
 
-    // Expose Modal, Dropdown, Toast & Tab to global namespace for both standalone usage & Bootstrap compatibility
+    // ------------------------------------------------------------------------
+    // Collapse
+    // ------------------------------------------------------------------------
+
+    const COLLAPSE_EVENT_KEY = '.bs.collapse';
+    const COLLAPSE_EVENT_SHOW = `show${COLLAPSE_EVENT_KEY}`;
+    const COLLAPSE_EVENT_SHOWN = `shown${COLLAPSE_EVENT_KEY}`;
+    const COLLAPSE_EVENT_HIDE = `hide${COLLAPSE_EVENT_KEY}`;
+    const COLLAPSE_EVENT_HIDDEN = `hidden${COLLAPSE_EVENT_KEY}`;
+
+    const COLLAPSE_CLASS_NAME_COLLAPSE = 'collapse';
+    const COLLAPSE_CLASS_NAME_COLLAPSING = 'collapsing';
+    const COLLAPSE_CLASS_NAME_COLLAPSED = 'collapsed';
+    const COLLAPSE_CLASS_NAME_DEEPER_CHILDREN = `:scope .${COLLAPSE_CLASS_NAME_COLLAPSE} .${COLLAPSE_CLASS_NAME_COLLAPSE}`;
+    const COLLAPSE_CLASS_NAME_HORIZONTAL = 'collapse-horizontal';
+
+    const COLLAPSE_SELECTOR_ACTIVES = '.collapse.show, .collapse.collapsing';
+    const COLLAPSE_SELECTOR_DATA_TOGGLE = '[data-bs-toggle="collapse"]';
+
+    const CollapseDefault = {
+        parent: null,
+        toggle: true
+    };
+
+    const collapseInstances = new Map();
+
+    const queryAll = (selector, root = document) => {
+        if (!selector) return [];
+        try {
+            return Array.from(root.querySelectorAll(selector));
+        } catch (e) {
+            return [];
+        }
+    };
+
+    // A collapse trigger may target multiple elements (eg. data-bs-target=".multi-collapse")
+    const getMultipleElementsFromSelector = (element) => queryAll(getSelectorFromElement(element));
+
+    // Unlike executeAfterTransition() above, this one doesn't depend on the .fade class
+    const executeAfterCollapseTransition = (element, callback) => {
+        const duration = getTransitionDuration(element);
+        if (duration <= 0) {
+            callback();
+            return;
+        }
+
+        let called = false;
+        const handler = (event) => {
+            if (event.target !== element) return;
+            done();
+        };
+        const done = () => {
+            if (called) return;
+            called = true;
+            element.removeEventListener('transitionend', handler);
+            callback();
+        };
+
+        element.addEventListener('transitionend', handler);
+        setTimeout(done, duration + 5);
+    };
+
+    class Collapse {
+        constructor(element, config = {}) {
+            const targetElement = typeof element === 'string' ? document.querySelector(element) : element;
+            if (!targetElement) {
+                throw new TypeError(`Collapse target element not found: ${element}`);
+            }
+
+            this._element = targetElement;
+            this._config = this._getConfig(config);
+            this._isTransitioning = false;
+            this._triggerArray = [];
+
+            for (const trigger of queryAll(COLLAPSE_SELECTOR_DATA_TOGGLE)) {
+                if (getMultipleElementsFromSelector(trigger).includes(this._element)) {
+                    this._triggerArray.push(trigger);
+                }
+            }
+
+            collapseInstances.set(this._element, this);
+
+            this._initializeChildren();
+
+            if (!this._config.parent) {
+                this._addAriaAndCollapsedClass(this._triggerArray, this._isShown());
+            }
+
+            if (this._config.toggle) {
+                this.toggle();
+            }
+        }
+
+        static getInstance(element) {
+            const targetElement = typeof element === 'string' ? document.querySelector(element) : element;
+            return collapseInstances.get(targetElement) || null;
+        }
+
+        static getOrCreateInstance(element, config = {}) {
+            return this.getInstance(element) || new this(element, config);
+        }
+
+        toggle() {
+            if (this._isShown()) {
+                this.hide();
+            } else {
+                this.show();
+            }
+        }
+
+        show() {
+            if (this._isTransitioning || this._isShown()) {
+                return;
+            }
+
+            let activeChildren = [];
+
+            // Accordion behavior: find the open siblings under the same parent that need to be closed
+            if (this._config.parent) {
+                activeChildren = this._getFirstLevelChildren(COLLAPSE_SELECTOR_ACTIVES)
+                    .filter((el) => el !== this._element)
+                    .map((el) => Collapse.getOrCreateInstance(el, { toggle: false }));
+            }
+
+            if (activeChildren.length && activeChildren[0]._isTransitioning) {
+                return;
+            }
+
+            if (dispatchEvent(this._element, COLLAPSE_EVENT_SHOW).defaultPrevented) {
+                return;
+            }
+
+            for (const activeInstance of activeChildren) {
+                activeInstance.hide();
+            }
+
+            const dimension = this._getDimension();
+
+            this._element.classList.remove(COLLAPSE_CLASS_NAME_COLLAPSE);
+            this._element.classList.add(COLLAPSE_CLASS_NAME_COLLAPSING);
+            this._element.style[dimension] = 0;
+
+            this._addAriaAndCollapsedClass(this._triggerArray, true);
+            this._isTransitioning = true;
+
+            const complete = () => {
+                this._isTransitioning = false;
+
+                this._element.classList.remove(COLLAPSE_CLASS_NAME_COLLAPSING);
+                this._element.classList.add(COLLAPSE_CLASS_NAME_COLLAPSE, CLASS_NAME_SHOW);
+                this._element.style[dimension] = '';
+
+                dispatchEvent(this._element, COLLAPSE_EVENT_SHOWN);
+            };
+
+            // Reading the scroll size forces a reflow, so the transition starts from 0
+            const scrollSize = `scroll${dimension[0].toUpperCase()}${dimension.slice(1)}`;
+            this._element.style[dimension] = `${this._element[scrollSize]}px`;
+
+            executeAfterCollapseTransition(this._element, complete);
+        }
+
+        hide() {
+            if (this._isTransitioning || !this._isShown()) {
+                return;
+            }
+
+            if (dispatchEvent(this._element, COLLAPSE_EVENT_HIDE).defaultPrevented) {
+                return;
+            }
+
+            const dimension = this._getDimension();
+
+            this._element.style[dimension] = `${this._element.getBoundingClientRect()[dimension]}px`;
+            this._element.offsetHeight; // force reflow
+
+            this._element.classList.add(COLLAPSE_CLASS_NAME_COLLAPSING);
+            this._element.classList.remove(COLLAPSE_CLASS_NAME_COLLAPSE, CLASS_NAME_SHOW);
+
+            for (const trigger of this._triggerArray) {
+                const target = getElementFromSelector(trigger);
+                if (target && !this._isShown(target)) {
+                    this._addAriaAndCollapsedClass([trigger], false);
+                }
+            }
+
+            this._isTransitioning = true;
+
+            const complete = () => {
+                this._isTransitioning = false;
+                this._element.classList.remove(COLLAPSE_CLASS_NAME_COLLAPSING);
+                this._element.classList.add(COLLAPSE_CLASS_NAME_COLLAPSE);
+
+                dispatchEvent(this._element, COLLAPSE_EVENT_HIDDEN);
+            };
+
+            this._element.style[dimension] = '';
+
+            executeAfterCollapseTransition(this._element, complete);
+        }
+
+        dispose() {
+            collapseInstances.delete(this._element);
+            this._element = null;
+            this._config = null;
+            this._triggerArray = [];
+        }
+
+        _isShown(element = this._element) {
+            return element.classList.contains(CLASS_NAME_SHOW);
+        }
+
+        _getConfig(config) {
+            const dataConfig = {};
+            if ('bsParent' in this._element.dataset) dataConfig.parent = this._element.dataset.bsParent;
+            if ('bsToggle' in this._element.dataset) dataConfig.toggle = parseConfigValue(this._element.dataset.bsToggle);
+
+            const merged = { ...CollapseDefault, ...dataConfig, ...config };
+            merged.toggle = Boolean(merged.toggle);
+            merged.parent = typeof merged.parent === 'string' ? document.querySelector(merged.parent) : (merged.parent || null);
+
+            return merged;
+        }
+
+        _getDimension() {
+            return this._element.classList.contains(COLLAPSE_CLASS_NAME_HORIZONTAL) ? 'width' : 'height';
+        }
+
+        _initializeChildren() {
+            if (!this._config.parent) {
+                return;
+            }
+
+            for (const trigger of this._getFirstLevelChildren(COLLAPSE_SELECTOR_DATA_TOGGLE)) {
+                const selected = getElementFromSelector(trigger);
+                if (selected) {
+                    this._addAriaAndCollapsedClass([trigger], this._isShown(selected));
+                }
+            }
+        }
+
+        // Elements matching the selector within the parent, excluding those inside nested collapses
+        _getFirstLevelChildren(selector) {
+            const nested = queryAll(COLLAPSE_CLASS_NAME_DEEPER_CHILDREN, this._config.parent);
+
+            return queryAll(selector, this._config.parent).filter((el) => !nested.includes(el));
+        }
+
+        _addAriaAndCollapsedClass(triggerArray, isOpen) {
+            for (const trigger of triggerArray) {
+                trigger.classList.toggle(COLLAPSE_CLASS_NAME_COLLAPSED, !isOpen);
+                trigger.setAttribute('aria-expanded', isOpen ? 'true' : 'false');
+            }
+        }
+    }
+
+    // Same rationale as with the dropdown: if the genuine Bootstrap JS is present, let it handle the collapse data-api
+    const isCollapseDataApiHandledByBootstrap = () => {
+        const BootstrapCollapse = typeof window !== 'undefined' ? window.bootstrap?.Collapse : undefined;
+
+        return typeof BootstrapCollapse === 'function'
+            && BootstrapCollapse !== Collapse
+            && typeof BootstrapCollapse.VERSION === 'string';
+    };
+
+    document.addEventListener('click', (event) => {
+        if (isCollapseDataApiHandledByBootstrap()) return;
+
+        const trigger = event.target.closest(COLLAPSE_SELECTOR_DATA_TOGGLE);
+        if (!trigger) return;
+
+        // preventDefault only for <a> elements (which would change the URL)
+        if (trigger.tagName === 'A' || event.target.tagName === 'A') {
+            event.preventDefault();
+        }
+
+        for (const element of getMultipleElementsFromSelector(trigger)) {
+            Collapse.getOrCreateInstance(element, { toggle: false }).toggle();
+        }
+    });
+
+    // Expose Modal, Dropdown, Toast, Tab & Collapse to global namespace for both standalone usage & Bootstrap compatibility
     if (typeof window !== 'undefined') {
         window.bootstrap = window.bootstrap || {};
         window.bootstrap.Modal = Modal;
         window.bootstrap.Dropdown = Dropdown;
         window.bootstrap.Toast = Toast;
         window.bootstrap.Tab = Tab;
+        window.bootstrap.Collapse = Collapse;
         window.Modal = Modal;
         window.Dropdown = Dropdown;
         window.Toast = Toast;
         window.Tab = Tab;
+        window.Collapse = Collapse;
     }
 
     if (typeof module !== 'undefined' && module.exports) {
@@ -1211,12 +1496,14 @@
             Dropdown,
             Toast,
             Tab,
-            default: { Modal, Dropdown, Toast, Tab }
+            Collapse,
+            default: { Modal, Dropdown, Toast, Tab, Collapse }
         };
         module.exports.Modal = Modal;
         module.exports.Dropdown = Dropdown;
         module.exports.Toast = Toast;
         module.exports.Tab = Tab;
+        module.exports.Collapse = Collapse;
         module.exports.default = module.exports;
     }
 })();

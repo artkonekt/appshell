@@ -119,10 +119,7 @@ $menubar-bg: $purple-touch
   .sidebar-collapse-group-indicator
     transform: rotate(90deg)
 
+// Toggled by the (Bootstrap compatible) collapse; works with or without the .collapse class on the element
 .sidebar-collapse-group-items
-  overflow: hidden
-  max-height: 0
-  transition: max-height 0.1s ease-in-out
-
-  &.show
-    max-height: 1000vh
+  &:not(.show):not(.collapsing)
+    display: none
