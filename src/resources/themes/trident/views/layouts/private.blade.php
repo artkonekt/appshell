@@ -50,6 +50,8 @@
         </div>
     </div>
 
+    <div class="sidebar-backdrop" data-trident-dismiss="sidebar"></div>
+
 {{--    <script src="{{ $appshell->useMix ? mix('/build/trident.js') : asset('/build/trident.js') }}"></script>--}}
     <script src="{{ encore('/build/trident.js') }}"></script>
 

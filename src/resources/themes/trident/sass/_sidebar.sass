@@ -1,10 +1,22 @@
+@use "sass:color"
+
 $appbar-bg: #e8e8e8
 $menubar-bg: $purple-touch
+$sidebar-drawer-zindex: 1045
 
+// The apps bar is as high as the screen and stays in place when the page scrolls,
+// so the secondary apps and the account menu at its bottom are always at hand.
+// It has a z-index so that the account dropdown stays above the page's content.
+// Don't put an overflow on it, that would clip the account dropdown.
 #sidebar-apps
   flex: 0 0 64px
   display: flex
   flex-direction: column
+  position: sticky
+  top: 0
+  height: 100vh
+  height: 100dvh
+  z-index: $sidebar-drawer-zindex + 1
   background-color: $appbar-bg
   text-align: center
 
@@ -14,7 +26,16 @@ $menubar-bg: $purple-touch
   > a
     font-size: 24px
 
+// On short screens the primary apps scroll, instead of pushing the account menu off the screen.
+// The scrollbar is hidden, it would take a big bite of the narrow bar and push the icons off-center
 .sidebar-apps-primary
+  flex: 0 1 auto
+  min-height: 0
+  overflow-x: hidden
+  overflow-y: auto
+  scrollbar-width: none
+  &::-webkit-scrollbar
+    display: none
   > a
     display: block
     font-size: 24px
@@ -125,3 +146,108 @@ $menubar-bg: $purple-touch
 .sidebar-collapse-group-items
   &:not(.show):not(.collapsing)
     display: none
+
+// Off-canvas sidebar on narrow screens
+//  - Tablet (md): the apps bar stays, the menu becomes a drawer that the app icons open
+//  - Phone (below md): the apps bar and the menu slide in together as one drawer, toggled by the hamburger in the topbar
+// See trident.js for the behavior
+$sidebar-drawer-transition: transform .28s ease, visibility .28s
+
+.sidebar-menu-header
+  display: none
+  align-items: center
+  justify-content: space-between
+  gap: .5rem
+  margin: -8px 0 4px 8px
+
+.sidebar-menu-app-title
+  margin: 0
+  min-width: 0
+  font-family: $font-heading
+  font-size: 22px
+  line-height: 1.2
+  overflow: hidden
+  text-overflow: ellipsis
+  white-space: nowrap
+
+.sidebar-backdrop
+  display: none
+
+// Phones and tablets: the menu is a drawer
++media-breakpoint-down(lg)
+  #sidebar-menu
+    position: fixed
+    top: 0
+    bottom: 0
+    left: 64px
+    width: min(calc(85vw - 64px), 280px)
+    z-index: $sidebar-drawer-zindex
+    overflow-y: auto
+    overscroll-behavior: contain
+    visibility: hidden
+    transform: translateX(calc(-100% - 64px))
+    transition: $sidebar-drawer-transition
+
+  // The apps bar (z-index: $sidebar-drawer-zindex + 1) sits above the menu: the menu slides out
+  // from beneath it, and the account dropdown can overlap the menu column
+
+  .sidebar-menu-header
+    display: flex
+
+  .sidebar-backdrop
+    display: block
+    position: fixed
+    inset: 0
+    z-index: $sidebar-drawer-zindex - 1
+    background-color: color.change($navy-deep, $alpha: .38)
+    opacity: 0
+    pointer-events: none
+    transition: opacity .28s ease
+
+  body.sidebar-open
+    #sidebar-menu
+      visibility: visible
+      transform: none
+      box-shadow: 4px 0 18px color.change($navy-deep, $alpha: .15)
+
+    .sidebar-backdrop
+      opacity: 1
+      pointer-events: auto
+
+  body.sidebar-open:not(.sidebar-peek)
+    overflow: hidden
+
+  // Opened by hovering an app icon: acts like a flyout, the page stays usable
+  body.sidebar-open.sidebar-peek .sidebar-backdrop
+    opacity: 0
+    pointer-events: none
+
+// Tablets: the apps bar stays usable while the drawer is open
++media-breakpoint-only(md)
+  .sidebar-backdrop
+    left: 64px
+
+// Phones: the apps bar slides in together with the menu
+// Its height comes from top/bottom; never give it a non-stretch align-self (it's a flex item of body),
+// browsers shrink positioned boxes to their content then
++media-breakpoint-down(md)
+  #sidebar-apps
+    position: fixed
+    top: 0
+    bottom: 0
+    left: 0
+    width: 64px
+    height: auto
+    visibility: hidden
+    transform: translateX(-100%)
+    transition: $sidebar-drawer-transition
+
+  body.sidebar-open #sidebar-apps
+    visibility: visible
+    transform: none
+
+@media (prefers-reduced-motion: reduce)
+  #sidebar-apps,
+  #sidebar-menu,
+  .sidebar-backdrop
+    transition: none

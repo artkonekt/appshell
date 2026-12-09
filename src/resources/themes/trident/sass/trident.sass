@@ -80,6 +80,12 @@
     color: $color-text
     background-color: $purple-touch-darker
 
+// The hamburger that opens the off-canvas sidebar and the search icon/back button; only on narrow screens
+.page-header-tool.sidebar-toggle,
+.page-header-tool.page-search-toggle,
+.page-header-tool.page-search-close
+  display: none
+
 .page-search
   position: relative
   width: 100%
@@ -170,3 +176,124 @@
 
 .avatar-30
   width: 30px
+
++media-breakpoint-down(md)
+  .page-header
+    margin-left: -16px
+
+  .page-header-titlebar
+    gap: .25rem
+    padding: 7px 8px
+
+  .page-header-tool.sidebar-toggle
+    display: inline-flex
+    flex: none
+
+  .page-header-app-title
+    flex: 1 1 auto
+    min-width: 0
+    padding-left: 4px
+    font-size: 22px
+    overflow: hidden
+    text-overflow: ellipsis
+    white-space: nowrap
+
+  .page-header-search
+    display: none
+    padding-left: 0
+
+  .page-header-tool.page-search-toggle
+    display: inline-flex
+    flex: none
+
+  .page-header-tools
+    padding-left: 0
+
+  // iOS zooms into inputs with a font size under 16px on focus
+  .page-search-input
+    font-size: 16px
+
+  .page-header-titlebar.search-open
+    .sidebar-toggle,
+    .page-header-app-title,
+    .page-search-toggle,
+    .page-header-tools
+      display: none
+
+    .page-header-search
+      display: flex
+      flex: 1
+      align-items: center
+      justify-content: flex-start
+      gap: .25rem
+
+    .page-header-tool.page-search-close
+      display: inline-flex
+      flex: none
+
+    .page-search
+      max-width: none
+
+  // The breadcrumb collapses to the current page, with a back link to its parent.
+  // Page actions that don't fit next to it wrap to their own line
+  .page-header-breadcrumbbar
+    flex-wrap: wrap
+    gap: .5rem 1rem
+    padding: 10px 16px
+    border-top-left-radius: 0
+
+    > .container-fluid
+      flex: 1 1 8rem
+
+    .breadcrumb
+      flex-wrap: nowrap
+      min-width: 0
+
+    .breadcrumb-item:not(:last-child)
+      display: none
+
+    .breadcrumb-item + .breadcrumb-item::before
+      content: none
+
+    .breadcrumb-item:last-child
+      display: block
+      min-width: 0
+      overflow: hidden
+      text-overflow: ellipsis
+      white-space: nowrap
+
+  .breadcrumb-back
+    display: inline-flex
+    flex: none
+    align-items: center
+    justify-content: center
+    width: 2rem
+    height: 2rem
+    margin: -.375rem .125rem -.375rem -.5rem
+    color: $color-secondary-text
+    border-radius: $generic-border-radius
+    text-decoration: none
+
+    &:hover,
+    &:focus-visible
+      color: $color-text
+      background-color: $purple-touch
+
+  .page-actionbar
+    flex-wrap: wrap
+    justify-content: flex-end
+    min-width: 0
+    margin-left: auto
+
+  // Keep the account menu within the screen in the drawer
+  .sidebar-apps-account .dropdown-menu
+    max-width: calc(100vw - 64px - 1rem)
+
+// Tablets: the menu is a drawer, so the app title doesn't need to line up with its column
++media-breakpoint-only(md)
+  .page-header-app-title
+    flex: 0 1 auto
+    min-width: 0
+    overflow: hidden
+    text-overflow: ellipsis
+    white-space: nowrap

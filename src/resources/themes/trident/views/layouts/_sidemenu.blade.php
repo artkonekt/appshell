@@ -1,58 +1,24 @@
 @php($activeApp ??= helper('apps')->active())
-<nav id="sidebar-menu">
-    <nav class="sidebar-menu">
-        <div class="sidebar-menu-item sidebar-menu-group">
-            @unless(Auth::guest())
-                @foreach($activeApp?->items() ?? [] as $item)
-                    @if ($item->hasLink() && $item->isAllowed())
-                        <a class="{{ $item->link->attr('class') }}" href="{!! $item->url() !!}">
-                            @if($item->data('icon'))
-                                {!! icon($item->data('icon'), null, ['class' => 'sidebar-item-icon']) !!}
-                            @endif
-                            {!! $item->title !!}
-                        </a>
-                    @else
-                        @if($item->hasChildren())
-                            @if($item->childrenAllowed()->count())
-                                <span
-                                    class="sidebar-item sidebar-collapse-group{{ $item->hasActiveChild() ? ' open' : '' }}">
-                        <a href="#sidebar-submenu-{{$item->name}}" class="sidebar-link sidebar-collapse-group-toggle"
-                           data-bs-toggle="collapse" aria-expanded="{{ $item->hasActiveChild() ? 'true' : 'false' }}">
-                            @if($item->data('icon'))
-                                {!! icon($item->data('icon'), null, ['class' => 'sidebar-item-icon']) !!}
-                            @endif
-                            <span>{!! $item->title !!}</span>
-                            {!! icon('>', null, ['class' => 'sidebar-collapse-group-indicator']) !!}
-                        </a>
-                        <div class="sidebar-collapse-group-items {{ $item->hasActiveChild() ? ' show' : '' }}"
-                             id="sidebar-submenu-{{$item->name}}">
-                            @foreach($item->children() as $childItem)
-                                @if($childItem->isAllowed())
-                                    <span class="sidebar-item {{ $childItem->attr('class') }}">
-                                        <a class="sidebar-link {{ $childItem->link->attr('class') }}"
-                                           href="{!! $childItem->url() !!}">
-                                            @if($childItem->data('icon'))
-                                                {!! icon($childItem->data('icon'), null, ['class' => 'sidebar-item-icon']) !!}
-                                            @endif
-                                            {!! $childItem->title !!}
-                                        </a>
-                                    </span>
-                                @endif
-                            @endforeach
-                        </div>
-                    </span>
-                            @endif
-                        @elseif ($item->isAllowed())
-                            <span class="sidebar-menu-group-title">
-                                @if($item->data('icon'))
-                                    {!! icon($item->data('icon'), null, ['class' => 'sidebar-item-icon']) !!}
-                                @endif
-                                {!! $item->title !!}
-                            </span>
-                        @endif
-                    @endif
-                @endforeach
-            @endunless
-        </div>
-    </nav>
+{{-- Every app's menu is rendered as a panel; only the active app's one is visible by default.
+     Hovering (or tapping) an app in the apps bar previews its panel, see trident.js --}}
+<nav id="sidebar-menu" data-active-app="{{ $activeApp?->name }}">
+    @unless(Auth::guest())
+        @foreach(helper('apps')->available() as $app)
+            <div class="sidebar-menu-panel" id="sidebar-menu-panel-{{ $app->name }}" data-app="{{ $app->name }}"
+                 @if($app->name !== $activeApp?->name) hidden @endif>
+                {{-- Only visible when the sidebar is an off-canvas drawer (narrow screens) --}}
+                <div class="sidebar-menu-header">
+                    <h3 class="sidebar-menu-app-title">{{ $app->title }}</h3>
+                    <button type="button" class="page-header-tool" data-trident-dismiss="sidebar" aria-label="{{ __('Close menu') }}" title="{{ __('Close') }}">
+                        {!! icon('cross') !!}
+                    </button>
+                </div>
+                <nav class="sidebar-menu" aria-label="{{ $app->title }}">
+                    <div class="sidebar-menu-item sidebar-menu-group">
+                        @include('trident::layouts._sidemenu_items', ['app' => $app])
+                    </div>
+                </nav>
+            </div>
+        @endforeach
+    @endunless
 </nav>

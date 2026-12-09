@@ -29,3 +29,13 @@
 .content-workspace > .card:first-child
   border: none
   box-shadow: none
+
+// The sidebar is an off-canvas drawer on narrow screens, so the work area takes the full width
++media-breakpoint-down(md)
+  #appshell-main
+    padding-left: 16px
+    border-left: 0
+    border-top-left-radius: 0
+
+  .content
+    margin-right: 16px

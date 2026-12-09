@@ -1475,6 +1475,266 @@
         }
     });
 
+    // Responsive sidebar
+    //  - Desktop (lg and up): the apps bar and the menu are side by side
+    //  - Tablet (md): the apps bar stays, the menu is a drawer that the app icons open
+    //  - Phone (below md): the apps bar and the menu slide in together as a drawer, opened by the hamburger
+    // [data-trident-toggle="sidebar"] opens/closes the drawer, [data-trident-dismiss="sidebar"] closes it.
+    const SIDEBAR_OPEN_CLASS = 'sidebar-open';
+    // A "peek" is the drawer opened by hovering an app icon (tablet): no scroll lock, no dimming
+    const SIDEBAR_PEEK_CLASS = 'sidebar-peek';
+    const SIDEBAR_TOGGLE = '[data-trident-toggle="sidebar"]';
+    const SIDEBAR_DISMISS = '[data-trident-dismiss="sidebar"]';
+    const SIDEBAR_PANELS = '#sidebar-apps, #sidebar-menu';
+    // Keep these in sync with the breakpoints in _sidebar.sass
+    const PHONE_QUERY = '(max-width: 767.98px)';
+    const DRAWER_QUERY = '(max-width: 991.98px)';
+    const FOCUSABLE = 'a[href], button:not([disabled]), input:not([disabled]), select:not([disabled]), textarea:not([disabled]), [tabindex]:not([tabindex="-1"])';
+
+    const mediaMatches = (query) => typeof window !== 'undefined' && typeof window.matchMedia === 'function' && window.matchMedia(query).matches;
+    const isPhone = () => mediaMatches(PHONE_QUERY);
+    const isTablet = () => mediaMatches(DRAWER_QUERY) && !isPhone();
+
+    let sidebarReturnFocus = null;
+
+    const isSidebarOpen = () => document.body.classList.contains(SIDEBAR_OPEN_CLASS);
+    const isSidebarPeek = () => document.body.classList.contains(SIDEBAR_PEEK_CLASS);
+
+    const sidebarFocusables = () => Array.from(document.querySelectorAll(SIDEBAR_PANELS))
+        .flatMap((panel) => Array.from(panel.querySelectorAll(FOCUSABLE)))
+        .filter((el) => el.offsetParent !== null);
+
+    const focusMenuPanel = () => {
+        const panel = document.querySelector('#sidebar-menu .sidebar-menu-panel:not([hidden])');
+        const target = panel?.querySelector('a.active, .active > a') ?? panel?.querySelector(FOCUSABLE);
+        target?.focus({ preventScroll: true });
+    };
+
+    const setSidebarOpen = (open, { focus = true, peek = false } = {}) => {
+        // A peek can be turned into a proper open (eg. tapping while hovering), but not the other way around
+        document.body.classList.toggle(SIDEBAR_PEEK_CLASS, open && peek && (!isSidebarOpen() || isSidebarPeek()));
+        if (open === isSidebarOpen()) return;
+
+        document.body.classList.toggle(SIDEBAR_OPEN_CLASS, open);
+        document.querySelectorAll(SIDEBAR_TOGGLE).forEach((toggle) => toggle.setAttribute('aria-expanded', String(open)));
+
+        if (open) {
+            sidebarReturnFocus = document.activeElement;
+            if (focus) focusMenuPanel();
+        } else {
+            const focusWasInside = document.activeElement?.closest(SIDEBAR_PANELS);
+            if (focusWasInside && sidebarReturnFocus instanceof HTMLElement) {
+                sidebarReturnFocus.focus({ preventScroll: true });
+            }
+            sidebarReturnFocus = null;
+            // The drawer opens with the current app's menu next time
+            showAppMenu(null);
+        }
+    };
+
+    document.addEventListener('click', (event) => {
+        if (event.target.closest(SIDEBAR_TOGGLE)) {
+            event.preventDefault();
+            setSidebarOpen(!isSidebarOpen());
+        } else if (event.target.closest(SIDEBAR_DISMISS)) {
+            event.preventDefault();
+            setSidebarOpen(false);
+        }
+    });
+
+    document.addEventListener('keydown', (event) => {
+        if (!isSidebarOpen()) return;
+
+        if (event.key === 'Escape') {
+            // Let an open dropdown inside the drawer (e.g. the account menu) close first
+            if (document.querySelector('#sidebar-apps .dropdown-menu.show')) return;
+            setSidebarOpen(false);
+        } else if (event.key === 'Tab' && !isSidebarPeek()) {
+            // Keep the focus within the drawer while it's open
+            const focusables = sidebarFocusables();
+            if (!focusables.length) return;
+            const first = focusables[0];
+            const last = focusables[focusables.length - 1];
+            const inside = document.activeElement?.closest(SIDEBAR_PANELS);
+            if (event.shiftKey && (document.activeElement === first || !inside)) {
+                event.preventDefault();
+                last.focus();
+            } else if (!event.shiftKey && (document.activeElement === last || !inside)) {
+                event.preventDefault();
+                first.focus();
+            }
+        }
+    }, { capture: true }); // Capture: runs before the dropdown's own Escape handler closes the account menu
+
+    if (typeof window !== 'undefined' && typeof window.matchMedia === 'function') {
+        // Switching layouts (rotation, resize) must not leave a stale drawer or a scroll-locked page behind
+        [PHONE_QUERY, DRAWER_QUERY].forEach((query) => window.matchMedia(query).addEventListener('change', () => {
+            setSidebarOpen(false);
+            showAppMenu(null);
+        }));
+        // Coming back via the browser's back button (bfcache) should show the page, not the open drawer
+        window.addEventListener('pageshow', (event) => {
+            if (event.persisted) {
+                setSidebarOpen(false);
+                showAppMenu(null);
+            }
+        });
+    }
+
+    // Topbar search on phones: the search icon opens the search field over the topbar,
+    // [data-trident-toggle="search"] opens it, [data-trident-dismiss="search"] or Escape closes it.
+    const SEARCH_OPEN_CLASS = 'search-open';
+    const SEARCH_BAR = '.page-header-titlebar';
+    const SEARCH_TOGGLE = '[data-trident-toggle="search"]';
+    const SEARCH_DISMISS = '[data-trident-dismiss="search"]';
+
+    const setSearchOpen = (bar, open) => {
+        if (!bar || open === bar.classList.contains(SEARCH_OPEN_CLASS)) return;
+
+        bar.classList.toggle(SEARCH_OPEN_CLASS, open);
+        bar.querySelectorAll(SEARCH_TOGGLE).forEach((toggle) => toggle.setAttribute('aria-expanded', String(open)));
+        if (open) {
+            bar.querySelector('input[type="search"]')?.focus();
+        } else if (bar.contains(document.activeElement)) {
+            bar.querySelector(SEARCH_TOGGLE)?.focus({ preventScroll: true });
+        }
+    };
+
+    document.addEventListener('click', (event) => {
+        const toggle = event.target.closest(SEARCH_TOGGLE);
+        if (toggle) {
+            event.preventDefault();
+            setSearchOpen(toggle.closest(SEARCH_BAR), true);
+            return;
+        }
+
+        const dismiss = event.target.closest(SEARCH_DISMISS);
+        if (dismiss) {
+            event.preventDefault();
+            setSearchOpen(dismiss.closest(SEARCH_BAR), false);
+        }
+    });
+
+    document.addEventListener('keydown', (event) => {
+        // The class has no effect on wider screens, where the search field is always visible
+        if (event.key !== 'Escape' || isSidebarOpen() || !isPhone()) return;
+
+        const bar = event.target.closest?.(`${SEARCH_BAR}.${SEARCH_OPEN_CLASS}`);
+        if (bar) setSearchOpen(bar, false);
+    });
+
+    // App menus: hovering an app in the apps bar (mouse), tapping it (touch), or pressing the
+    // right arrow on it (keyboard) shows its menu without navigating away. On desktop and in the
+    // phone drawer the sidebar column switches to that app's menu, on tablets the drawer opens
+    // with it. Clicking the app icon (or tapping it once more) goes to the app's home.
+    // The sidebar returns to the current page's app when the pointer (or the keyboard focus)
+    // leaves the sidebar, on tapping elsewhere, or when the drawer gets closed.
+    const APP_LINK = '#sidebar-apps a[data-app]';
+    const APP_PANEL = '#sidebar-menu .sidebar-menu-panel[data-app]';
+    const APP_HOVER_INTENT_MS = 120; // Passing over the icons on the way somewhere else shouldn't switch the menu
+    const APP_REVERT_DELAY_MS = 400; // Forgives briefly overshooting the sidebar's edge
+
+    let appHoverTimer = null;
+    let appRevertTimer = null;
+    let lastInputType = 'mouse';
+
+    const activeAppName = () => document.getElementById('sidebar-menu')?.dataset.activeApp || null;
+    const shownAppName = () => document.querySelector(`${APP_PANEL}:not([hidden])`)?.dataset.app ?? null;
+    // On tablets the menu is only visible while the drawer is open
+    const isAppMenuVisible = () => !isTablet() || isSidebarOpen();
+
+    const clearAppMenuTimers = () => {
+        clearTimeout(appHoverTimer);
+        clearTimeout(appRevertTimer);
+    };
+
+    // Switches the visible menu panel. Pass null to return to the current page's app
+    function showAppMenu(name) {
+        const target = name ?? activeAppName();
+        const panels = Array.from(document.querySelectorAll(APP_PANEL));
+        if (!target || !panels.some((panel) => panel.dataset.app === target)) return;
+
+        panels.forEach((panel) => { panel.hidden = panel.dataset.app !== target; });
+        document.querySelectorAll(APP_LINK).forEach((link) => link.classList.toggle('app-selected', link.dataset.app === target));
+    }
+
+    // Shows an app's menu, opening the drawer on tablets
+    const openAppMenu = (name, { focus = false, peek = false } = {}) => {
+        showAppMenu(name);
+        if (isTablet()) {
+            setSidebarOpen(true, { focus, peek });
+        } else if (focus) {
+            focusMenuPanel();
+        }
+    };
+
+    // Returns to the current page's app, closing a hover-opened drawer on tablets
+    const closeAppMenu = () => {
+        if (isTablet() && isSidebarPeek()) {
+            setSidebarOpen(false);
+        } else if (!isTablet() || !isSidebarOpen()) {
+            showAppMenu(null);
+        }
+    };
+
+    document.addEventListener('pointerdown', (event) => { lastInputType = event.pointerType || 'mouse'; }, { capture: true });
+    document.addEventListener('keydown', () => { lastInputType = 'keyboard'; }, { capture: true });
+
+    document.addEventListener('pointerover', (event) => {
+        if (event.pointerType !== 'mouse' || !event.target.closest?.(SIDEBAR_PANELS)) return;
+
+        clearAppMenuTimers();
+        const link = event.target.closest(APP_LINK);
+        if (link && (link.dataset.app !== shownAppName() || !isAppMenuVisible())) {
+            appHoverTimer = setTimeout(() => openAppMenu(link.dataset.app, { peek: true }), APP_HOVER_INTENT_MS);
+        }
+    });
+
+    document.addEventListener('pointerout', (event) => {
+        if (event.pointerType !== 'mouse' || !event.target.closest?.(SIDEBAR_PANELS)) return;
+        if (event.relatedTarget?.closest?.(SIDEBAR_PANELS)) return; // Moving within the sidebar, eg. from the apps bar to the menu
+
+        clearAppMenuTimers();
+        appRevertTimer = setTimeout(closeAppMenu, APP_REVERT_DELAY_MS);
+    });
+
+    document.addEventListener('click', (event) => {
+        const link = event.target.closest(APP_LINK);
+        if (link) {
+            const isTouch = 'touch' === lastInputType || 'pen' === lastInputType;
+            const hasModifier = event.ctrlKey || event.metaKey || event.shiftKey || event.altKey;
+            if (isTouch && !hasModifier && (link.dataset.app !== shownAppName() || !isAppMenuVisible())) {
+                event.preventDefault();
+                clearAppMenuTimers();
+                openAppMenu(link.dataset.app, { focus: false });
+            }
+            return;
+        }
+
+        if (!event.target.closest(SIDEBAR_PANELS) && !isSidebarOpen() && shownAppName() !== activeAppName()) {
+            clearAppMenuTimers();
+            showAppMenu(null);
+        }
+    });
+
+    document.addEventListener('keydown', (event) => {
+        if (event.key !== 'ArrowRight') return;
+
+        const link = event.target.closest?.(APP_LINK);
+        if (link) {
+            event.preventDefault();
+            clearAppMenuTimers();
+            openAppMenu(link.dataset.app, { focus: true });
+        }
+    });
+
+    document.addEventListener('focusout', (event) => {
+        if ('keyboard' !== lastInputType || isSidebarOpen()) return; // The open drawer keeps the focus, closing it reverts the menu
+        if (!event.target.closest?.(SIDEBAR_PANELS) || event.relatedTarget?.closest?.(SIDEBAR_PANELS)) return;
+
+        showAppMenu(null);
+    });
+
     // Expose Modal, Dropdown, Toast, Tab & Collapse to global namespace for both standalone usage & Bootstrap compatibility
     if (typeof window !== 'undefined') {
         window.bootstrap = window.bootstrap || {};
