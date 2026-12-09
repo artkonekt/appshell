@@ -15,7 +15,12 @@ jobs:
     strategy:
       matrix:
         php: [ '8.4', '8.5', '8.6' ]
-        laravel: [ '12.74', '12.75', '13.44', '13.45' ]
+        laravel: [ '12.74', '12.76', '13.44', '13.46' ]
+        exclude:
+          - php: '8.6'
+            laravel: '12.74'
+          - php: '8.6'
+            laravel: '12.76'
     name: PHP ${{ matrix.php }} Laravel ${{ matrix.laravel }}
     steps:
       - name: Checkout
