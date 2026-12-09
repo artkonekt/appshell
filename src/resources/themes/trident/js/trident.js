@@ -1752,6 +1752,11 @@
     //  - Falls back to a regular page load if the list can't be loaded (eg. error, expired session)
     //  - The elements of the response with an id and [data-filtered-list-oob] replace the ones with the same id
     //  - The `appshell:filtered-list-loaded` event gets fired on the new list element
+    //  - Changes made with the chips & segmented controls are delayed: the list gets loaded once none of
+    //    the filter set's dropdowns is open, and the filter set hasn't been interacted with for
+    //    FILTERSET_APPLY_DELAY ms. Until then, the filter set shows the pending state & has [data-filterset-pending]
+    //  - Submitting the search field in the header and the [data-filterset-apply-now] links (eg. "Clear all")
+    //    apply the pending changes right away
     // ------------------------------------------------------------------------
 
     const isEditable = (element) => !!element && (element.isContentEditable || ['INPUT', 'TEXTAREA', 'SELECT'].includes(element.tagName));
@@ -1759,11 +1764,24 @@
     const FILTERED_LIST_HISTORY_KEY = 'appshellFilteredList';
     const FILTERED_LIST_REQUEST_HEADER = 'X-AppShell-Filtered-List';
     const EVENT_FILTERED_LIST_LOADED = 'appshell:filtered-list-loaded';
+    const FILTERSET_APPLY_DELAY = 800;
     const filteredListRequests = new Map();
+    const pendingFilterChanges = new Map(); // list name => { url: URL, timer, mustLoad }
+    const filtersetBaseUrls = new WeakMap(); // filter set element => the URL it was rendered for
 
     const findFilteredList = (name) => document.querySelector(`[data-filtered-list="${CSS.escape(name)}"]`);
 
-    const hasAsyncFilterset = (name) => null !== document.querySelector(`[data-filterset-async="${CSS.escape(name)}"]`);
+    const findAsyncFilterset = (name) => document.querySelector(`[data-filterset-async="${CSS.escape(name)}"]`);
+
+    const hasAsyncFilterset = (name) => null !== findAsyncFilterset(name);
+
+    const canonicalUrl = (url) => {
+        const result = new URL(url, window.location.href);
+        result.searchParams.sort();
+        result.hash = '';
+
+        return result.href;
+    };
 
     const isSamePage = (url) => url.origin === window.location.origin && url.pathname === window.location.pathname;
 
@@ -1820,19 +1838,32 @@
         return fresh;
     };
 
+    // Aborts the ongoing load of the list, returns whether there was one
+    const abortFilteredListRequest = (name) => {
+        const controller = filteredListRequests.get(name);
+        if (!controller) return false;
+
+        filteredListRequests.delete(name);
+        controller.abort();
+        findFilteredList(name)?.removeAttribute('aria-busy');
+
+        return true;
+    };
+
     const loadFilteredList = (name, url, pushToHistory = true) => {
+        cancelFilterChanges(name);
         const list = findFilteredList(name);
         if (!list) {
             window.location.assign(url);
             return;
         }
 
-        if (pushToHistory) {
+        if (pushToHistory && canonicalUrl(url) !== canonicalUrl(window.location.href)) {
             window.history.pushState({ [FILTERED_LIST_HISTORY_KEY]: name }, '', url);
         }
 
         // The last change wins
-        filteredListRequests.get(name)?.abort();
+        abortFilteredListRequest(name);
         const controller = new AbortController();
         filteredListRequests.set(name, controller);
         list.setAttribute('aria-busy', 'true');
@@ -1853,6 +1884,10 @@
             .then((html) => {
                 const received = new DOMParser().parseFromString(html, 'text/html');
                 const fresh = swapFilteredList(list, received, name);
+                const filterset = findAsyncFilterset(name);
+                if (filterset && !filtersetBaseUrls.has(filterset)) { // Unless it's an old one that didn't get replaced
+                    filtersetBaseUrls.set(filterset, url);
+                }
                 fresh.dispatchEvent(new CustomEvent(EVENT_FILTERED_LIST_LOADED, { bubbles: true, detail: { name, url, response: received } }));
             })
             .catch((error) => {
@@ -1870,14 +1905,206 @@
             });
     };
 
+    // Pending (delayed) changes of async filter sets
+    // The links & forms of a filter set point to the URL the filter set was rendered for + their own change,
+    // so instead of following them, their changes get merged into the pending URL of the list.
+
+    const sameValues = (a, b) => a.length === b.length && a.every((value, index) => value === b[index]);
+
+    const setParamValues = (url, key, values) => {
+        url.searchParams.delete(key);
+        values.forEach((value) => url.searchParams.append(key, value));
+    };
+
+    const baseUrlOf = (filterset) => new URL(filtersetBaseUrls.get(filterset) ?? window.location.href, window.location.href);
+
+    const formParamsOf = (form, keys = new Set()) => {
+        for (const field of form.elements) {
+            if (field.name && 'hidden' !== field.type) keys.add(field.name);
+        }
+
+        return keys;
+    };
+
+    // The query params that a control of the filter set (a link or a form) is in charge of
+    const ownedParamsOf = (element) => {
+        const id = element.closest('[data-filterset-chip]')?.dataset.filtersetChip
+            ?? element.closest('[data-filterset-segmented]')?.dataset.filtersetSegmented;
+        const keys = new Set(id ? [id, `${id}[]`] : []);
+        if ('FORM' === element.tagName) {
+            return formParamsOf(element, keys);
+        }
+
+        // The links of the filter set itself (eg. "Clear all") are in charge of all of its filters
+        const filterset = id ? null : element.closest('[data-filterset]');
+        filterset?.querySelectorAll('[data-filterset-chip], [data-filterset-segmented]').forEach((control) => {
+            const controlId = control.dataset.filtersetChip ?? control.dataset.filtersetSegmented;
+            keys.add(controlId).add(`${controlId}[]`);
+        });
+        filterset?.querySelectorAll('form').forEach((form) => formParamsOf(form, keys));
+
+        return keys;
+    };
+
+    const isSatisfiedBy = (pending, target, keys) => keys.size > 0
+        && [...keys].every((key) => sameValues(pending.searchParams.getAll(key), target.searchParams.getAll(key)));
+
+    // Applies the change that the target URL (of a link or a submitted form) makes, onto the pending URL
+    const mergeFilterChange = (pending, base, target, element) => {
+        const keys = ownedParamsOf(element);
+
+        // The URL of a toggle chip always turns it over, compared to the rendered state, so clicking it again reverts it
+        if (element.matches('a.filter-chip') && isSatisfiedBy(pending, target, keys)) {
+            keys.forEach((key) => setParamValues(pending, key, base.searchParams.getAll(key)));
+            return;
+        }
+
+        // Besides its own params, eg. resetting the page or clearing all the filters
+        new Set([...base.searchParams.keys(), ...target.searchParams.keys()]).forEach((key) => {
+            if (!sameValues(base.searchParams.getAll(key), target.searchParams.getAll(key))) keys.add(key);
+        });
+        keys.forEach((key) => setParamValues(pending, key, target.searchParams.getAll(key)));
+    };
+
+    const chipValueLabel = (chip, pending, keys) => {
+        const labels = [...chip.querySelectorAll('a[data-filterset-option].active, [data-filterset-option] input:checked')]
+            .map((element) => element.closest('[data-filterset-option]').textContent.trim());
+        if (labels.length > 0) {
+            return 1 === labels.length ? labels[0] : `${labels[0]} +${labels.length - 1}`;
+        }
+
+        return [...keys].flatMap((key) => pending.searchParams.getAll(key)).filter((value) => '' !== value).join(', ');
+    };
+
+    const updateChipLabel = (chip, valueLabel) => {
+        const toggle = chip.querySelector('.filter-chip-toggle');
+        const label = toggle?.querySelector('.filter-chip-label');
+        if (!label) return;
+
+        label.dataset.label ??= label.textContent.trim().replace(/:$/, '');
+        let value = toggle.querySelector('.filter-chip-value');
+        if (null === valueLabel) {
+            label.textContent = label.dataset.label;
+            value?.remove();
+            return;
+        }
+
+        label.textContent = `${label.dataset.label}:`;
+        if (!value) {
+            value = document.createElement('span');
+            value.className = 'filter-chip-value';
+            label.after(value);
+        }
+        value.textContent = valueLabel;
+    };
+
+    // Shows the pending state on the filter set, until it gets replaced by the reloaded one
+    const reflectFilterChanges = (filterset, pending) => {
+        filterset.querySelectorAll('a[data-filterset-option], [data-filterset-segmented] a').forEach((link) => {
+            const isSelected = isSatisfiedBy(pending, new URL(link.href, window.location.href), ownedParamsOf(link));
+            link.classList.toggle('active', isSelected);
+            isSelected ? link.setAttribute('aria-current', 'true') : link.removeAttribute('aria-current');
+        });
+
+        filterset.querySelectorAll('[data-filterset-chip]').forEach((chip) => {
+            const keys = ownedParamsOf(chip);
+            const isActive = [...keys].some((key) => pending.searchParams.getAll(key).some((value) => '' !== value));
+            chip.classList.toggle('active', isActive);
+            if (chip.matches('a')) { // Toggle chip
+                chip.setAttribute('aria-pressed', isActive ? 'true' : 'false');
+                return;
+            }
+
+            chip.querySelectorAll('input[type="checkbox"]').forEach((checkbox) => {
+                checkbox.checked = pending.searchParams.getAll(checkbox.name).includes(checkbox.value);
+            });
+            chip.querySelectorAll('form input[type="search"][name]').forEach((field) => {
+                if (field !== document.activeElement) field.value = pending.searchParams.get(field.name) ?? '';
+            });
+            chip.querySelectorAll('.filter-chip-clear, .filter-popover-clear').forEach((clear) => {
+                clear.hidden = !isActive;
+                if (clear.previousElementSibling?.matches('.dropdown-divider')) clear.previousElementSibling.hidden = !isActive;
+            });
+            updateChipLabel(chip, isActive ? chipValueLabel(chip, pending, keys) : null);
+        });
+    };
+
+    const startFilterChanges = (name) => {
+        // An ongoing load would replace the filter set that's being used, so it gets restarted later
+        const pending = { url: new URL(window.location.href), timer: null, mustLoad: abortFilteredListRequest(name) };
+        pendingFilterChanges.set(name, pending);
+        findAsyncFilterset(name)?.setAttribute('data-filterset-pending', '');
+
+        return pending;
+    };
+
+    const cancelFilterChanges = (name) => {
+        const pending = pendingFilterChanges.get(name);
+        if (!pending) return null;
+
+        clearTimeout(pending.timer);
+        pendingFilterChanges.delete(name);
+        findAsyncFilterset(name)?.removeAttribute('data-filterset-pending');
+
+        return pending;
+    };
+
+    const applyFilterChanges = (name) => {
+        const pending = cancelFilterChanges(name);
+        if (pending && (pending.mustLoad || canonicalUrl(pending.url) !== canonicalUrl(window.location.href))) {
+            loadFilteredList(name, pending.url.toString());
+        }
+    };
+
+    // (Re)starts the countdown of applying the pending changes, unless a dropdown of the filter set is open
+    const scheduleFilterChanges = (name) => {
+        const pending = pendingFilterChanges.get(name);
+        if (!pending) return;
+
+        clearTimeout(pending.timer);
+        pending.timer = null;
+        if (!findAsyncFilterset(name)?.querySelector(`${SELECTOR_DROPDOWN_TOGGLE}[aria-expanded="true"]`)) {
+            pending.timer = setTimeout(() => applyFilterChanges(name), FILTERSET_APPLY_DELAY);
+        }
+    };
+
+    const closeDropdownOf = (element) => {
+        const toggle = element.closest(SELECTOR_DROPDOWN_MENU)?.closest('.dropdown')?.querySelector(SELECTOR_DROPDOWN_TOGGLE);
+        if (toggle) {
+            const hadFocus = toggle.parentElement.contains(document.activeElement);
+            (window.bootstrap?.Dropdown ?? Dropdown).getOrCreateInstance(toggle).hide();
+            if (hadFocus) toggle.focus();
+        }
+    };
+
+    const changeFilters = (name, filterset, element, url, applyNow) => {
+        const pending = pendingFilterChanges.get(name) ?? startFilterChanges(name);
+        mergeFilterChange(pending.url, baseUrlOf(filterset), url, element);
+        reflectFilterChanges(filterset, pending.url);
+
+        if (applyNow) {
+            applyFilterChanges(name);
+            return;
+        }
+
+        closeDropdownOf(element); // Picking an option closes its popover
+        scheduleFilterChanges(name);
+    };
+
     // Loads the URL as the filtered list the element belongs to; returns false if it's not an async one
-    const navigateFilteredList = (element, url) => {
+    // The changes made with the filter set are delayed, unless applyNow is given
+    const navigateFilteredList = (element, url, applyNow = false) => {
         const name = filteredListNameOf(element);
         if (!name || !isSamePage(url) || !hasAsyncFilterset(name) || !findFilteredList(name)) {
             return false;
         }
 
-        loadFilteredList(name, url.toString());
+        const filterset = element.closest('[data-filterset-async]');
+        if (filterset) {
+            changeFilters(name, filterset, element, url, applyNow);
+        } else { // Eg. the pagination of the list
+            loadFilteredList(name, url.toString());
+        }
 
         return true;
     };
@@ -1891,7 +2118,8 @@
             }
         }
 
-        if (!navigateFilteredList(form, url)) {
+        // The forms of the chips' popovers are delayed, the search field in the header applies right away
+        if (!navigateFilteredList(form, url, !form.closest(SELECTOR_DROPDOWN_MENU))) {
             window.location.assign(url.toString());
         }
     };
@@ -2008,10 +2236,29 @@
             return;
         }
 
-        if (navigateFilteredList(link, new URL(link.href, window.location.href))) {
+        if (navigateFilteredList(link, new URL(link.href, window.location.href), link.hasAttribute('data-filterset-apply-now'))) {
             event.preventDefault();
         }
     });
+
+    // Interacting with an async filter set postpones applying its pending changes (and restarts an ongoing load later)
+    // Captured, so that it happens before the handlers that change the filters (eg. Escape in the search field)
+    const postponeFilterChanges = (event) => {
+        const name = event.target.closest?.('[data-filterset-async]')?.dataset.filtersetAsync;
+        if (!name) return;
+
+        if (!pendingFilterChanges.has(name) && filteredListRequests.has(name)) {
+            startFilterChanges(name);
+        }
+        scheduleFilterChanges(name);
+    };
+    ['pointerdown', 'keydown', 'input'].forEach((type) => document.addEventListener(type, postponeFilterChanges, true));
+
+    // The pending changes wait while a dropdown of the filter set is open, the countdown restarts once it gets closed
+    [EVENT_DROPDOWN_SHOWN, EVENT_DROPDOWN_HIDDEN].forEach((type) => document.addEventListener(type, (event) => {
+        const name = event.target.closest?.('[data-filterset-async]')?.dataset.filtersetAsync;
+        if (name) scheduleFilterChanges(name);
+    }));
 
     // Back/forward between the states of a filtered list: reload it for the URL we've landed on
     window.addEventListener('popstate', (event) => {
@@ -2022,7 +2269,9 @@
     });
 
     // The entry of the initial page load gets marked as well, so that coming back to it reloads the list
+    // + The filter sets of the page get the URL they were rendered for
     const markInitialFilteredListHistoryEntry = () => {
+        document.querySelectorAll('[data-filterset-async]').forEach((element) => filtersetBaseUrls.set(element, window.location.href));
         const filterset = document.querySelector('[data-filterset-async]');
         if (filterset && !window.history.state?.[FILTERED_LIST_HISTORY_KEY]) {
             window.history.replaceState({ ...(window.history.state || {}), [FILTERED_LIST_HISTORY_KEY]: filterset.dataset.filtersetAsync }, '');

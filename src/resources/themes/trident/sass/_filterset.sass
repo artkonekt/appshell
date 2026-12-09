@@ -271,3 +271,10 @@
 [data-filtered-list][aria-busy="true"]
   opacity: .6
   transition: opacity .15s
+
+// The clear links of the chips that got cleared, while the changes are pending (see trident.js)
+.filter-chip-clear,
+.filter-popover .filter-popover-clear,
+.filter-popover .dropdown-divider
+  &[hidden]
+    display: none

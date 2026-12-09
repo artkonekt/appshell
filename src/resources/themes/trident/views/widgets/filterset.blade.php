@@ -32,7 +32,7 @@
             @endif
 
             @if($layout->activeCount() > 0)
-                <a href="{{ $layout->clearAllUrl() }}" class="filterset-clear-all">{{ __('Clear all') }}</a>
+                <a href="{{ $layout->clearAllUrl() }}" class="filterset-clear-all" data-filterset-apply-now>{{ __('Clear all') }}</a>
             @endif
         </div>
     @endif
