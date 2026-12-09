@@ -25,7 +25,7 @@ class TextIfEmpty implements WidgetModifier
 
     public function handle($value): string
     {
-        return empty($value) ? $this->fallbackText : $value;
+        return empty($value) ? $this->fallbackText : (string) $value;
     }
 
     public static function create(array $arguments): WidgetModifier

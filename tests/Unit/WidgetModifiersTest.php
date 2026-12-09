@@ -14,10 +14,12 @@ declare(strict_types=1);
 
 namespace Konekt\AppShell\Tests\Unit;
 
+use Illuminate\Support\HtmlString;
 use Konekt\AppShell\Tests\TestCase;
 use Konekt\AppShell\WidgetModifiers;
 use Konekt\AppShell\Widgets\Modifiers\Bool2Text;
 use Konekt\AppShell\Widgets\Modifiers\Lowercase;
+use Konekt\AppShell\Widgets\Modifiers\TextIfEmpty;
 use Konekt\AppShell\Widgets\Modifiers\Uppercase;
 
 class WidgetModifiersTest extends TestCase
@@ -109,5 +111,19 @@ class WidgetModifiersTest extends TestCase
         $this->assertTrue(WidgetModifiers::exists('uppercase'));
         $this->assertTrue(WidgetModifiers::exists('lowercase'));
         $this->assertFalse(WidgetModifiers::exists('someBullshit'));
+    }
+
+    /** @test */
+    public function the_text_if_empty_modifier_converts_non_empty_values_to_string()
+    {
+        $modifier = TextIfEmpty::create(['N/A']);
+
+        $this->assertSame('7', $modifier->handle(7));
+        $this->assertSame('12.5', $modifier->handle(12.5));
+        $this->assertSame('Hello', $modifier->handle('Hello'));
+        $this->assertSame('<b>x</b>', $modifier->handle(new HtmlString('<b>x</b>')));
+        $this->assertSame('N/A', $modifier->handle(0));
+        $this->assertSame('N/A', $modifier->handle(null));
+        $this->assertSame('N/A', $modifier->handle(''));
     }
 }

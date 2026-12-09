@@ -15,6 +15,8 @@ declare(strict_types=1);
 namespace Konekt\AppShell\Widgets;
 
 use Closure;
+use Illuminate\Support\Facades\View;
+use InvalidArgumentException;
 use Konekt\AppShell\Contracts\Theme;
 use Konekt\AppShell\Contracts\Widget;
 use Konekt\AppShell\Theme\ThemeColor;
@@ -24,6 +26,7 @@ use Konekt\AppShell\Widgets\Concerns\CalculatesContextualColors;
 use Konekt\AppShell\Widgets\Concerns\HasModifier;
 use Konekt\AppShell\Widgets\Concerns\HasParent;
 use Konekt\AppShell\Widgets\Concerns\SupportsConditionalRendering;
+use Konekt\AppShell\Widgets\Dto\ColorAttributes;
 
 class Text implements Widget
 {
@@ -35,6 +38,9 @@ class Text implements Widget
     use HasParent;
 
     protected const DEFAULT_WRAP = 'span';
+
+    /** @var array<string, bool> Whether the given text view is the one shipped with AppShell */
+    private static array $usesStockView = [];
 
     protected static $allowedTagAttributes = [
         'class',
@@ -120,25 +126,87 @@ class Text implements Widget
             true,
         );
 
+        // Widget instances get reused (eg. for every row of a table), so the
+        // per-render values must not be written back to the instance
+        $tagAttributes = array_map(fn ($attr) => is_callable($attr) ? $attr($data) : $attr, $this->tagAttributes);
         if (null !== $color->style) {
-            $this->tagAttributes['style'] = ($this->tagAttributes['style'] ?? '') . $color->style;
+            $tagAttributes['style'] = ($tagAttributes['style'] ?? '') . $color->style;
         }
 
-        if ($color->isNotEmpty() && null === $this->wrap) {
-            $this->wrap = self::DEFAULT_WRAP;
+        $wrap = $this->wrap;
+        if ($color->isNotEmpty() && null === $wrap) {
+            $wrap = self::DEFAULT_WRAP;
         }
 
         $prefix = $this->prefix;
         $suffix = $this->suffix;
 
-        return $this->renderViewFromTheme('text', [
+        $variables = [
             'text' => $this->modify($text($data, $this)),
-            'wrap' => $this->wrap,
-            'tagAttributes' => array_map(fn ($attr) => is_callable($attr) ? $attr($data) : $attr, $this->tagAttributes),
+            'wrap' => $wrap,
+            'tagAttributes' => $tagAttributes,
             'color' => $color,
             'bold' => $this->bold,
             'prefix' => is_callable($prefix) ? $prefix($data) : $this->resolveSubstitutions($prefix, $data),
             'suffix' => is_callable($suffix) ? $suffix($data) : $this->resolveSubstitutions($suffix, $data),
-        ]);
+        ];
+
+        if ($this->themeUsesTheStockView()) {
+            return self::renderWithoutBlade(...$variables);
+        }
+
+        return $this->renderViewFromTheme('text', $variables);
+    }
+
+    /**
+     * Text is the most frequently rendered widget (a table can easily render thousands of them),
+     * so rendering it via Blade has a measurable overhead. When the theme's text view is the one
+     * shipped with AppShell (ie. it hasn't been overridden), it gets rendered by plain PHP that
+     * produces the exact same output as the stock text.blade.php views.
+     */
+    private function themeUsesTheStockView(): bool
+    {
+        $view = $this->theme->viewNamespace() . '::widgets.text';
+
+        return self::$usesStockView[$view] ??= self::resolvesToStockView($view);
+    }
+
+    private static function resolvesToStockView(string $view): bool
+    {
+        try {
+            $path = realpath(View::getFinder()->find($view));
+        } catch (InvalidArgumentException) {
+            return false;
+        }
+
+        $resources = dirname(__DIR__) . '/resources';
+
+        return in_array($path, [
+            realpath("$resources/views/widgets/text.blade.php"),
+            realpath("$resources/themes/trident/views/widgets/text.blade.php"),
+        ], true);
+    }
+
+    /** Mirrors the stock widgets/text.blade.php views */
+    private static function renderWithoutBlade(mixed $text, ?string $wrap, array $tagAttributes, ColorAttributes $color, bool $bold, mixed $prefix, mixed $suffix): string
+    {
+        if ($bold) {
+            $tagAttributes['class'] = trim(($tagAttributes['class'] ?? '') . ' fw-bolder');
+        }
+        if (!$color->themeColor->isNone()) {
+            $tagAttributes['class'] = trim(($tagAttributes['class'] ?? '') . ' text-' . $color->themeColor->value());
+        }
+
+        $content = e($prefix) . e($text) . e($suffix);
+        if (!$wrap) {
+            return $content;
+        }
+
+        $result = '<' . e($wrap);
+        foreach ($tagAttributes as $key => $value) {
+            $result .= ' ' . e($key) . '="' . e($value) . '"';
+        }
+
+        return $result . '>' . $content . '</' . e($wrap) . '>';
     }
 }

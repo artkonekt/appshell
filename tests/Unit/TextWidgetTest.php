@@ -212,4 +212,40 @@ class TextWidgetTest extends TestCase
         $this->assertStringContainsString('class="inactive', $inactiveVariant);
         $this->assertStringContainsString('title="Mr. Fritz Teufel is inactive', $inactiveVariant);
     }
+
+    /** @test */
+    public function the_bold_and_color_classes_are_separated_by_spaces_from_other_classes()
+    {
+        $this->assertEquals(
+            '<span class="x fw-bolder">Bold</span>',
+            Text::create(new AppShellTheme(), ['text' => 'Bold', 'wrap' => 'span', 'class' => 'x', 'bold' => true])->render(),
+        );
+        $this->assertEquals(
+            '<span class="x fw-bolder text-danger">Bold &amp; red</span>',
+            Text::create(new AppShellTheme(), ['text' => 'Bold & red', 'class' => 'x', 'bold' => true, 'color' => 'danger'])->render(),
+        );
+        $this->assertEquals(
+            '<span class="fw-bolder">Bold</span>',
+            Text::create(new AppShellTheme(), ['text' => 'Bold', 'bold' => true])->render(),
+        );
+    }
+
+    /** @test */
+    public function the_color_style_does_not_accumulate_when_the_widget_gets_rendered_multiple_times()
+    {
+        $text = Text::create(new AppShellTheme(), ['text' => 'x', 'color' => '#ff0000']);
+
+        $this->assertEquals('<span style="color: #ff0000;">x</span>', $text->render());
+        $this->assertEquals('<span style="color: #ff0000;">x</span>', $text->render());
+        $this->assertEquals('<span style="color: #ff0000;">x</span>', $text->render());
+    }
+
+    /** @test */
+    public function a_color_of_a_previous_render_does_not_leak_into_the_next_one()
+    {
+        $text = Text::create(new AppShellTheme(), ['text' => '$model', 'color' => ['bool' => ['success', null]]]);
+
+        $this->assertEquals('<span class="text-success">5</span>', $text->render(5));
+        $this->assertEquals('0', $text->render(0));
+    }
 }
