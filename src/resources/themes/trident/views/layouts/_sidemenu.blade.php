@@ -1,8 +1,9 @@
+@php($activeApp ??= helper('apps')->active())
 <nav id="sidebar-menu">
     <nav class="sidebar-menu">
         <div class="sidebar-menu-item sidebar-menu-group">
             @unless(Auth::guest())
-                @foreach($appshellMenu->items->roots() as $item)
+                @foreach($activeApp?->items() ?? [] as $item)
                     @if ($item->hasLink() && $item->isAllowed())
                         <a class="{{ $item->link->attr('class') }}" href="{!! $item->url() !!}">
                             @if($item->data('icon'))

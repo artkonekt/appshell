@@ -18,6 +18,7 @@ use Illuminate\Pagination\Paginator;
 use Illuminate\Support\Facades\Route;
 use Konekt\Address\Contracts\Address as AddressContract;
 use Konekt\AppShell\Acl\ResourcePermissionMapper;
+use Konekt\AppShell\Apps\Apps;
 use Konekt\AppShell\Breadcrumbs\HasBreadcrumbs;
 use Konekt\AppShell\Console\Commands\SuperCommand;
 use Konekt\AppShell\Helpers\ColorHelper;
@@ -101,6 +102,7 @@ class ModuleServiceProvider extends BaseBoxServiceProvider
         $this->concord->registerHelper('color', ColorHelper::class);
         $this->concord->registerHelper('date', DateHelper::class);
         $this->concord->registerHelper('quickLinks', QuickLinkHelper::class);
+        $this->concord->registerHelper('apps', Apps::class);
 
         $this->registerCommands();
         $this->app->singleton(ResourcePermissionMapper::class, ResourcePermissionMapper::class);

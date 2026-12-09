@@ -28,7 +28,7 @@ trait BootsAppShellMenu
         if ($appshellMenu = Menu::get('appshell')) {
             // CRM Group
             $crm = $appshellMenu->addItem('crm_group', __('CRM'));
-            $crm->data('icon', 'people-group');
+            $crm->data('icon', 'users');
 
             $crm
                 ->addSubItem('customers', __('Customers'), ['route' => ['appshell.customer.index', 'is_active=1']])
@@ -38,6 +38,8 @@ trait BootsAppShellMenu
 
             // Settings Group
             $settings = $appshellMenu->addItem('settings_group', __('Settings'));
+            $settings->data('icon', 'settings');
+            $settings->data('placement', 'secondary');
 
             $settings
                 ->addSubItem('users', __('Users'), ['route' => 'appshell.user.index'])

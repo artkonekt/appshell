@@ -16,6 +16,9 @@
 - Added the `classic` option to the Badge widget
 - Added the Section component (a borderless card alternative) and the page rail, stat strip, segmented control, item list, accent item and date tile styles to the Trident theme
 - Added the Placeholder component and the Bootstrap 5.3 compatible placeholder (loading skeleton) styles to the Trident theme
+- Added Apps: root menu items with children are apps (opt-out with `data('app', false)`), shown in the Trident app bar; their items make up the sidebar menu. Available via `helper('apps')`
+- Added the `icon`, `placement` (`primary`/`secondary`) and `home` menu item data for apps; the Settings app is placed at the bottom of the app bar
+- Changed the CRM menu group icon to `users`
 
 ## 4.19.0
 ##### 2026-07-28

@@ -29,6 +29,7 @@
     @stack('header-scripts')
 </head>
 <body class="appshell-layout">
+    @php($activeApp = Auth::guest() ? null : helper('apps')->active())
 
     @include('trident::layouts._apps')
 
