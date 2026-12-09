@@ -36,6 +36,31 @@ $menubar-bg: $purple-touch
     color: $color-secondary-text
     padding-top: 17px
 
+// The account menu sits at the bottom of the app bar: open it to the right,
+// with its bottom edge aligned to the avatar so it grows upwards
+.sidebar-apps-account
+  padding-top: 17px
+
+  &.dropend .dropdown-menu[data-bs-popper]
+    top: auto
+    bottom: 0
+    margin-left: .25rem
+
+.sidebar-apps-account-toggle
+  display: inline-block
+  line-height: 0
+  border-radius: 50em
+
+  > .avatar
+    box-shadow: 0 0 0 2px transparent
+    transition: box-shadow .15s ease-in-out
+
+  &:hover,
+  &:focus-visible,
+  &[aria-expanded="true"]
+    > .avatar
+      box-shadow: 0 0 0 2px $mercury-darker
+
 .sidebar-apps-item-separator
   display: block
   align-self: center
