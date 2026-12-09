@@ -31,7 +31,15 @@ class FilterSet implements Widget
     use HasParent;
     use RendersThemedWidget;
 
+    /** The default name of the view fragment that gets reloaded when the filters change (see useAsyncLoader()) */
+    public const string DEFAULT_ASYNC_FRAGMENT = 'filtered-list';
+
+    /** The request header carrying the name of the fragment the async loader asks for */
+    public const string ASYNC_REQUEST_HEADER = 'X-AppShell-Filtered-List';
+
     protected Filters $filters;
+
+    protected ?string $asyncFragment = null;
 
     protected array $widgets = [];
 
@@ -87,11 +95,6 @@ class FilterSet implements Widget
         return $this->layout ??= new FilterBarLayout($this->filters, $this->baseUrl(), Request::query());
     }
 
-    public function filters(): Filters
-    {
-        return $this->filters;
-    }
-
     /** The URL the filters get applied to: the current one if we're on the route, so that route params are kept */
     protected function baseUrl(): string
     {
@@ -100,5 +103,32 @@ class FilterSet implements Widget
         }
 
         return route($this->route);
+    }
+
+    public function filters(): Filters
+    {
+        return $this->filters;
+    }
+
+    /**
+     * Changing the filters reloads only the given fragment of the view, instead of the entire page.
+     * The view has to define the fragment (eg. with the filtered-list component), and the controller
+     * has to respond with it (see the RespondsWithFilteredList trait). Supported by the Trident theme.
+     */
+    public function useAsyncLoader(string $fragment = self::DEFAULT_ASYNC_FRAGMENT): static
+    {
+        $this->asyncFragment = $fragment;
+
+        return $this;
+    }
+
+    public function usesAsyncLoader(): bool
+    {
+        return null !== $this->asyncFragment;
+    }
+
+    public function asyncFragment(): ?string
+    {
+        return $this->asyncFragment;
     }
 }

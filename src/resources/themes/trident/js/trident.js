@@ -1744,9 +1744,143 @@
     //  - The search field in the header gets focused by "/", Escape clears it
     //  - [data-filterset-option-search] fields narrow down the options of a chip popover
     //  - [data-filterset-reveal="id"] items of the "+ Filter" menu show the chip and open its popover
+    //
+    // Async filter sets ([data-filterset-async="name"], see FilterSet::useAsyncLoader()):
+    //  - The links & forms of the filter set, and the pagination links of the [data-filtered-list="name"]
+    //    element only reload that element (fetched with the X-AppShell-Filtered-List: name header)
+    //  - The URL gets updated via the history API, back/forward reload the list for the given URL
+    //  - Falls back to a regular page load if the list can't be loaded (eg. error, expired session)
+    //  - The elements of the response with an id and [data-filtered-list-oob] replace the ones with the same id
+    //  - The `appshell:filtered-list-loaded` event gets fired on the new list element
     // ------------------------------------------------------------------------
 
     const isEditable = (element) => !!element && (element.isContentEditable || ['INPUT', 'TEXTAREA', 'SELECT'].includes(element.tagName));
+
+    const FILTERED_LIST_HISTORY_KEY = 'appshellFilteredList';
+    const FILTERED_LIST_REQUEST_HEADER = 'X-AppShell-Filtered-List';
+    const EVENT_FILTERED_LIST_LOADED = 'appshell:filtered-list-loaded';
+    const filteredListRequests = new Map();
+
+    const findFilteredList = (name) => document.querySelector(`[data-filtered-list="${CSS.escape(name)}"]`);
+
+    const hasAsyncFilterset = (name) => null !== document.querySelector(`[data-filterset-async="${CSS.escape(name)}"]`);
+
+    const isSamePage = (url) => url.origin === window.location.origin && url.pathname === window.location.pathname;
+
+    // The name of the filtered list that the element (a link or a form) reloads, or null
+    const filteredListNameOf = (element) => {
+        const filterset = element.closest('[data-filterset-async]');
+        if (filterset) {
+            return filterset.dataset.filtersetAsync;
+        }
+
+        return element.closest('.pagination') ? (element.closest('[data-filtered-list]')?.dataset.filteredList ?? null) : null;
+    };
+
+    const disposeDropdowns = (element) => {
+        element.querySelectorAll(SELECTOR_DROPDOWN_TOGGLE).forEach((toggle) => {
+            Dropdown.getInstance(toggle)?.dispose();
+            window.bootstrap?.Dropdown?.getInstance?.(toggle)?.dispose?.();
+        });
+    };
+
+    const swapFilteredList = (current, received, name) => {
+        const fresh = received.querySelector(`[data-filtered-list="${CSS.escape(name)}"]`);
+        if (!fresh) {
+            throw new Error(`The response has no [data-filtered-list="${name}"] element`);
+        }
+
+        const hadSearchFocus = current.contains(document.activeElement) && document.activeElement.matches('[data-filterset-search-field]');
+        disposeDropdowns(current);
+        current.replaceWith(fresh);
+
+        const swapped = [fresh];
+        received.querySelectorAll('[data-filtered-list-oob][id]').forEach((element) => {
+            const target = document.getElementById(element.id);
+            if (target) {
+                disposeDropdowns(target);
+                target.replaceWith(element);
+                swapped.push(element);
+            }
+        });
+        // Let htmx pick up the hx-* attributes of the new content, if it's present on the page (Alpine does it by itself)
+        swapped.forEach((element) => window.htmx?.process?.(element));
+
+        if (hadSearchFocus) {
+            const field = fresh.querySelector('[data-filterset-search-field]');
+            field?.focus();
+            field?.setSelectionRange?.(field.value.length, field.value.length);
+        }
+
+        // Eg. after clicking on the pagination at the bottom of the list
+        if (fresh.getBoundingClientRect().top < 0) {
+            fresh.scrollIntoView({ block: 'start' });
+        }
+
+        return fresh;
+    };
+
+    const loadFilteredList = (name, url, pushToHistory = true) => {
+        const list = findFilteredList(name);
+        if (!list) {
+            window.location.assign(url);
+            return;
+        }
+
+        if (pushToHistory) {
+            window.history.pushState({ [FILTERED_LIST_HISTORY_KEY]: name }, '', url);
+        }
+
+        // The last change wins
+        filteredListRequests.get(name)?.abort();
+        const controller = new AbortController();
+        filteredListRequests.set(name, controller);
+        list.setAttribute('aria-busy', 'true');
+
+        fetch(url, {
+            headers: { [FILTERED_LIST_REQUEST_HEADER]: name, Accept: 'text/html' },
+            credentials: 'same-origin',
+            signal: controller.signal,
+        })
+            .then((response) => {
+                // A redirect is most likely to the login page due to an expired session
+                if (!response.ok || response.redirected) {
+                    throw new Error(`The filtered list could not be loaded (HTTP ${response.status})`);
+                }
+
+                return response.text();
+            })
+            .then((html) => {
+                const received = new DOMParser().parseFromString(html, 'text/html');
+                const fresh = swapFilteredList(list, received, name);
+                fresh.dispatchEvent(new CustomEvent(EVENT_FILTERED_LIST_LOADED, { bubbles: true, detail: { name, url, response: received } }));
+            })
+            .catch((error) => {
+                if ('AbortError' === error.name) {
+                    return;
+                }
+                console.error(error);
+                window.location.assign(url);
+            })
+            .finally(() => {
+                if (filteredListRequests.get(name) === controller) {
+                    filteredListRequests.delete(name);
+                    list.removeAttribute('aria-busy');
+                }
+            });
+    };
+
+    // Loads the URL as the filtered list the element belongs to; returns false if it's not an async one
+    const navigateFilteredList = (element, url) => {
+        const name = filteredListNameOf(element);
+        if (!name || !isSamePage(url) || !hasAsyncFilterset(name) || !findFilteredList(name)) {
+            return false;
+        }
+
+        loadFilteredList(name, url.toString());
+
+        return true;
+    };
 
     const submitFilterForm = (form) => {
         const url = new URL(form.getAttribute('action') || window.location.href, window.location.href);
@@ -1757,7 +1891,9 @@
             }
         }
 
-        window.location.assign(url.toString());
+        if (!navigateFilteredList(form, url)) {
+            window.location.assign(url.toString());
+        }
     };
 
     const narrowFilterOptions = (field) => {
@@ -1860,6 +1996,43 @@
             setTimeout(() => (window.bootstrap?.Dropdown ?? Dropdown).getOrCreateInstance(toggle).show(), 0);
         }
     });
+
+    // The links of async filter sets and the pagination of their lists
+    document.addEventListener('click', (event) => {
+        if (event.defaultPrevented || 0 !== event.button || event.metaKey || event.ctrlKey || event.shiftKey || event.altKey) {
+            return;
+        }
+
+        const link = event.target.closest?.('a[href]');
+        if (!link || link.target || link.hasAttribute('download') || link.getAttribute('href').startsWith('#')) {
+            return;
+        }
+
+        if (navigateFilteredList(link, new URL(link.href, window.location.href))) {
+            event.preventDefault();
+        }
+    });
+
+    // Back/forward between the states of a filtered list: reload it for the URL we've landed on
+    window.addEventListener('popstate', (event) => {
+        const name = event.state?.[FILTERED_LIST_HISTORY_KEY];
+        if (name && findFilteredList(name)) {
+            loadFilteredList(name, window.location.href, false);
+        }
+    });
+
+    // The entry of the initial page load gets marked as well, so that coming back to it reloads the list
+    const markInitialFilteredListHistoryEntry = () => {
+        const filterset = document.querySelector('[data-filterset-async]');
+        if (filterset && !window.history.state?.[FILTERED_LIST_HISTORY_KEY]) {
+            window.history.replaceState({ ...(window.history.state || {}), [FILTERED_LIST_HISTORY_KEY]: filterset.dataset.filtersetAsync }, '');
+        }
+    };
+    if ('loading' === document.readyState) {
+        document.addEventListener('DOMContentLoaded', markInitialFilteredListHistoryEntry);
+    } else {
+        markInitialFilteredListHistoryEntry();
+    }
 
     // Expose Modal, Dropdown, Toast, Tab & Collapse to global namespace for both standalone usage & Bootstrap compatibility
     if (typeof window !== 'undefined') {

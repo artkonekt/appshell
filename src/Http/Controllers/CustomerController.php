@@ -24,6 +24,7 @@ use Konekt\AppShell\Filters\Filters;
 use Konekt\AppShell\Filters\Generic\BoolTriState;
 use Konekt\AppShell\Filters\Generic\PartialMatchInMultipleFields;
 use Konekt\AppShell\Filters\PartialMatchPattern;
+use Konekt\AppShell\Http\Concerns\RespondsWithFilteredList;
 use Konekt\AppShell\Models\ChartResolution;
 use Konekt\AppShell\Settings\DefaultCurrency;
 use Konekt\AppShell\Widgets;
@@ -35,6 +36,8 @@ use Konekt\Gears\Facades\Settings;
 
 class CustomerController extends BaseController
 {
+    use RespondsWithFilteredList;
+
     public function index(Request $request)
     {
         $filters = Filters::make([
@@ -44,14 +47,17 @@ class CustomerController extends BaseController
 
         $filters->activateFromRequest($request);
 
-        return view('appshell::customer.index', $this->processViewData(__METHOD__, [
+        $data = $this->processViewData(__METHOD__, [
             'customers' => $filters->apply(CustomerProxy::query())->paginate(100)->withQueryString(),
             'table' => widget('appshell::customer.index.table'),
             'filters' => Widgets::make(AppShellWidgets::FILTER_SET, [
                 'route' => 'appshell.customer.index',
                 'filters' => $filters,
-            ])
-        ]));
+            ])->useAsyncLoader(),
+        ]);
+
+        // The hooks may have replaced the filter set, so the one passed to the view is used
+        return $this->filteredListResponse(view('appshell::customer.index', $data), $data['filters']);
     }
 
     public function create()

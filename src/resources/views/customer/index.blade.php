@@ -10,17 +10,19 @@
 
 @section('content')
 
-    <x-appshell::card accent="secondary">
+    <x-appshell::filtered-list>
+        <x-appshell::card accent="secondary">
 
-        <x-slot:title>@yield('title')</x-slot:title>
-        <x-slot:actions>{!! $filters->render()  !!}</x-slot:actions>
+            <x-slot:title>@yield('title')</x-slot:title>
+            <x-slot:actions>{!! $filters->render()  !!}</x-slot:actions>
 
-        {!! $table->render($customers) !!}
+            {!! $table->render($customers) !!}
 
-    </x-appshell::card>
+        </x-appshell::card>
 
-    <div class="my-4">
-        {!! $customers->links() !!}
-    </div>
+        <div class="my-4">
+            {!! $customers->links() !!}
+        </div>
+    </x-appshell::filtered-list>
 
 @stop

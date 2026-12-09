@@ -266,3 +266,8 @@
 
   .filter-popover
     width: min(16rem, calc(100vw - 2rem))
+
+// The list of an async filter set, while it's being reloaded (see trident.js)
+[data-filtered-list][aria-busy="true"]
+  opacity: .6
+  transition: opacity .15s

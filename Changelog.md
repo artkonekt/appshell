@@ -27,6 +27,10 @@
 - Changed the Trident theme's filter set to a filter bar: a search field (text filters) and a segmented control (a single-select filter with a few short options) in the header, the other filters as chips with popovers, applied instantly (other themes are unchanged)
 - Added the `FilterBarLayout` class that decides how each filter of a filter set appears on a filter bar
 - Added the `HasSegmentedPreference` filter trait with the `displayAsSegmented()` and `neverDisplayAsSegmented()` methods, used by the `HasWidgetType` trait and the `BoolTriState` filter
+- Added the async loader to the filter set (`useAsyncLoader()`, Trident theme only): changing the filters reloads only the filtered list fragment of the page, and updates the URL via the history API
+- Added the `RespondsWithFilteredList` controller trait, that responds to the async loader's requests with the filtered list fragment (+ optional out-of-band fragments) only
+- Added the `filtered-list` component, the fragment + root element of the list that the async loader reloads
+- Changed the customer list to use the async loader (with the Trident theme, filtering doesn't reload the entire page)
 
 ## 4.19.0
 ##### 2026-07-28

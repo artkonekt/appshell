@@ -79,6 +79,20 @@ class CustomerTest extends TestCase
     }
 
     /** @test */
+    public function the_filters_of_the_customer_list_only_reload_the_filtered_list()
+    {
+        $response = $this->actingAs($this->adminUser)
+            ->get(route('appshell.customer.index', ['name' => $this->customer->getName()]), ['X-AppShell-Filtered-List' => 'filtered-list']);
+
+        $response->assertOk();
+        $response->assertSee($this->customer->getName());
+        $response->assertSee('data-filtered-list="filtered-list"', false);
+        $response->assertDontSee('<html', false);
+        $this->assertStringStartsWith('<div data-filtered-list="filtered-list">', trim($response->getContent()));
+        $response->assertHeader('Cache-Control', 'no-store, private');
+    }
+
+    /** @test */
     public function it_can_edit_a_customer()
     {
         $response = $this->actingAs($this->adminUser)->get(route('appshell.customer.edit', $this->customer));

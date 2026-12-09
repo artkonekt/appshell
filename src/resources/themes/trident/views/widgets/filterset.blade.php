@@ -1,7 +1,8 @@
 {{-- The filters get laid out by the FilterBarLayout: a search field and/or a segmented control in the header,
-     and the rest of the filters as chips on a bar below the header (see _filterset.sass & trident.js) --}}
+     and the rest of the filters as chips on a bar below the header (see _filterset.sass & trident.js)
+     With the async loader, changing the filters only reloads the filtered list (see FilterSet::useAsyncLoader()) --}}
 @php($layout = $filterset->layout())
-<div class="filterset" data-filterset>
+<div class="filterset" data-filterset @if($filterset->usesAsyncLoader()) data-filterset-async="{{ $filterset->asyncFragment() }}" @endif>
     @if($layout->hasHeaderControls())
         <div class="filterset-controls">
             @if($search = $layout->search())
