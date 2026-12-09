@@ -23,6 +23,7 @@ use Konekt\AppShell\Widgets;
 use Konekt\AppShell\Widgets\Concerns\CalculatesContextualColors;
 use Konekt\AppShell\Widgets\Concerns\HasParent;
 use Konekt\AppShell\Widgets\Concerns\SupportsConditionalRendering;
+use Konekt\AppShell\Widgets\Support\StockView;
 
 class Badge implements Widget
 {
@@ -51,7 +52,7 @@ class Badge implements Widget
 
     public function render($data = null): string
     {
-        if (!$this->isClassic() && View::exists($this->chipView())) {
+        if (!$this->isClassic() && StockView::exists($this->chipView())) {
             return $this->renderAsLabelChip($data);
         }
 
@@ -92,11 +93,27 @@ class Badge implements Widget
             }
         }
 
+        $dotColor = $this->dotColor($data);
+        if (StockView::canBypassBlade($this->chipView())) {
+            return self::renderChipWithoutBlade($content, $dotColor, $tagAttributes);
+        }
+
         return View::make($this->chipView(), [
             'content' => $content,
-            'dotColor' => $this->dotColor($data),
+            'dotColor' => $dotColor,
             'tagAttributes' => $tagAttributes,
         ])->render();
+    }
+
+    /** Mirrors the stock widgets/badge.blade.php view of the Trident theme */
+    private static function renderChipWithoutBlade(string $content, string $dotColor, array $tagAttributes): string
+    {
+        $attributes = [];
+        foreach ($tagAttributes as $attribute => $value) {
+            $attributes[] = $attribute . '="' . e($value) . '"';
+        }
+
+        return '<span ' . implode(' ', $attributes) . '><i class="label-chip-dot" style="background-color: ' . e($dotColor) . '"></i>' . $content . "</span>\n";
     }
 
     private function dotColor($data = null): string

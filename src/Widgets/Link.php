@@ -21,6 +21,7 @@ use Konekt\AppShell\Traits\RendersThemedWidget;
 use Konekt\AppShell\Traits\ResolvesSubstitutions;
 use Konekt\AppShell\Widgets;
 use Konekt\AppShell\Widgets\Concerns\HasParent;
+use Konekt\AppShell\Widgets\Support\StockView;
 
 class Link implements Widget
 {
@@ -71,10 +72,18 @@ class Link implements Widget
     {
         $url = $this->url;
         $can = $this->can($data);
+        $text = $this->text->render($data);
+        $url = $can ? $url($data, $this) : null;
+
+        if (StockView::canBypassBlade($this->theme->viewNamespace() . '::widgets.link')) {
+            // Mirrors the stock widgets/link.blade.php views
+            return $can ? '<a href="' . e($url) . '">' . $text . '</a>' : $text;
+        }
+
         return $this->renderViewFromTheme('link', array_merge($this->options, [
             'can' => $can,
-            'text' => $this->text->render($data),
-            'url' => $can ? $url($data, $this) : null,
+            'text' => $text,
+            'url' => $url,
         ]));
     }
 

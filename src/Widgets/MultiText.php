@@ -22,6 +22,7 @@ use Konekt\AppShell\Traits\RendersThemedWidget;
 use Konekt\AppShell\Traits\ResolvesSubstitutions;
 use Konekt\AppShell\Widgets;
 use Konekt\AppShell\Widgets\Concerns\HasParent;
+use Konekt\AppShell\Widgets\Support\StockView;
 
 class MultiText implements Widget
 {
@@ -96,12 +97,27 @@ class MultiText implements Widget
 
     public function render($data = null): string
     {
+        if (StockView::canBypassBlade($this->theme->viewNamespace() . '::widgets.multi_text')) {
+            return $this->renderWithoutBlade($data);
+        }
+
         return $this->renderViewFromTheme('multi_text', [
             'primary' => $this->primary,
             'extras' => $this->extras,
             'secondary' => $this->secondary,
             'model' => $data,
         ]);
+    }
+
+    /** Mirrors the stock widgets/multi_text.blade.php views */
+    private function renderWithoutBlade($data): string
+    {
+        $result = $this->primary->render($data) . "\n";
+        foreach ($this->extras as $extra) {
+            $result .= '  ' . $extra->render($data) . "\n";
+        }
+
+        return $result . $this->secondary->render($data) . "\n";
     }
 
     private function addExtraWidget(Widget $extra): void

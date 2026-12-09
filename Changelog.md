@@ -20,7 +20,7 @@
 - Added the `classic` option to the Badge widget
 - Improved view rendering performance by registering the theme view composer as a static closure (the composer object is no longer resolved via the container for every view)
 - Improved widget rendering performance by parsing the `$model.*` substitution templates and data paths only once
-- Improved the Text widget's rendering performance by bypassing Blade when the theme uses the stock `widgets.text` view (overridden views are still rendered via Blade)
+- Improved the Text, Link, MultiText and Badge widgets' rendering performance by bypassing Blade when the theme uses AppShell's stock widget views (overridden views are still rendered via Blade). The bypass can be turned off with `StockView::disableBladeBypass()`, eg. to see the widget views in the debugbar
 - Fixed the Text widget's bold and color classes being appended to the existing classes without a separating space
 - Fixed the Text widget's color style accumulating, and the color's implicit wrapper tag leaking into subsequent renders when the same widget instance renders multiple items (eg. table rows)
 - Fixed the `text_if_empty` modifier throwing a TypeError on non-string (eg. numeric) values

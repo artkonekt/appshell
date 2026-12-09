@@ -15,8 +15,6 @@ declare(strict_types=1);
 namespace Konekt\AppShell\Widgets;
 
 use Closure;
-use Illuminate\Support\Facades\View;
-use InvalidArgumentException;
 use Konekt\AppShell\Contracts\Theme;
 use Konekt\AppShell\Contracts\Widget;
 use Konekt\AppShell\Theme\ThemeColor;
@@ -27,6 +25,7 @@ use Konekt\AppShell\Widgets\Concerns\HasModifier;
 use Konekt\AppShell\Widgets\Concerns\HasParent;
 use Konekt\AppShell\Widgets\Concerns\SupportsConditionalRendering;
 use Konekt\AppShell\Widgets\Dto\ColorAttributes;
+use Konekt\AppShell\Widgets\Support\StockView;
 
 class Text implements Widget
 {
@@ -38,9 +37,6 @@ class Text implements Widget
     use HasParent;
 
     protected const DEFAULT_WRAP = 'span';
-
-    /** @var array<string, bool> Whether the given text view is the one shipped with AppShell */
-    private static array $usesStockView = [];
 
     protected static $allowedTagAttributes = [
         'class',
@@ -151,40 +147,11 @@ class Text implements Widget
             'suffix' => is_callable($suffix) ? $suffix($data) : $this->resolveSubstitutions($suffix, $data),
         ];
 
-        if ($this->themeUsesTheStockView()) {
+        if (StockView::canBypassBlade($this->theme->viewNamespace() . '::widgets.text')) {
             return self::renderWithoutBlade(...$variables);
         }
 
         return $this->renderViewFromTheme('text', $variables);
-    }
-
-    /**
-     * Text is the most frequently rendered widget (a table can easily render thousands of them),
-     * so rendering it via Blade has a measurable overhead. When the theme's text view is the one
-     * shipped with AppShell (ie. it hasn't been overridden), it gets rendered by plain PHP that
-     * produces the exact same output as the stock text.blade.php views.
-     */
-    private function themeUsesTheStockView(): bool
-    {
-        $view = $this->theme->viewNamespace() . '::widgets.text';
-
-        return self::$usesStockView[$view] ??= self::resolvesToStockView($view);
-    }
-
-    private static function resolvesToStockView(string $view): bool
-    {
-        try {
-            $path = realpath(View::getFinder()->find($view));
-        } catch (InvalidArgumentException) {
-            return false;
-        }
-
-        $resources = dirname(__DIR__) . '/resources';
-
-        return in_array($path, [
-            realpath("$resources/views/widgets/text.blade.php"),
-            realpath("$resources/themes/trident/views/widgets/text.blade.php"),
-        ], true);
     }
 
     /** Mirrors the stock widgets/text.blade.php views */
