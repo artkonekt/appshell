@@ -1,67 +1,38 @@
-@php
-  $filterFormId = 'filterForm' . mt_rand();
-@endphp
-<div class="dropdown filterset">
-    @if($filters->activeCount() > 0)
-        <span class="position-relative" title="{{ __('Filters') }}" data-bs-toggle="dropdown" data-bs-auto-close="outside" aria-haspopup="true" aria-expanded="false">
-            {!! icon('filters', null, ['class' => 'btn']) !!}
-            <small class="position-absolute" style="left: 25px; top: -7px"><span class="badge rounded-pill bg-danger">{{ $filters->activeCount() }}</span></small>
-        </span>
-    @else
-        {!! icon('filters', null, [
-                'class' => 'btn',
-                'data-bs-toggle' => 'dropdown',
-                'data-bs-auto-close' => 'outside',
-                'aria-haspopup' => 'true',
-                'aria-expanded' => 'false',
-                'title' => __('Filters'),
-            ])
-        !!}
+{{-- The filters get laid out by the FilterBarLayout: a search field and/or a segmented control in the header,
+     and the rest of the filters as chips on a bar below the header (see _filterset.sass & trident.js) --}}
+@php($layout = $filterset->layout())
+<div class="filterset" data-filterset>
+    @if($layout->hasHeaderControls())
+        <div class="filterset-controls">
+            @if($search = $layout->search())
+                @include('trident::widgets.filterset.search', ['control' => $search])
+            @endif
+            @if($segmented = $layout->segmented())
+                @include('trident::widgets.filterset.segmented', ['control' => $segmented])
+            @endif
+        </div>
     @endif
 
-    <div class="dropdown-menu dropdown-menu-right filterset-dropdown-of-{{ count($filters) < 7 ? count($filters) : 'many' }}">
-        <form action="{{ route($route) }}" class="m-3" id="{{ $filterFormId }}">
+    @if($layout->hasBar())
+        <div class="filterset-bar" role="group" aria-label="{{ __('Filters') }}">
+            @foreach($layout->chips() as $chip)
+                @include('trident::widgets.filterset.chip', ['control' => $chip])
+            @endforeach
 
-            <div class="mb-4">
-                <div class="row">
-                    @foreach($widgets as $widget)
-                        <div class="col">
-                            {!! $widget->render() !!}</span>
-                        </div>
-                    @endforeach
+            @if($overflown = $layout->overflownChips())
+                <div class="dropdown">
+                    <button type="button" class="filterset-add" data-bs-toggle="dropdown" aria-haspopup="true" aria-expanded="false">+ {{ __('Filter') }}</button>
+                    <div class="dropdown-menu">
+                        @foreach($overflown as $chip)
+                            <button type="button" class="dropdown-item" data-filterset-reveal="{{ $chip->id }}">{{ $chip->label }}</button>
+                        @endforeach
+                    </div>
                 </div>
-            </div>
+            @endif
 
-            <div class="filterset-button-holder">
-                <x-appshell::button variant="outline-secondary" type="button" onclick="window.location.href=this.form.action" size="sm">{{ __('Reset') }}</x-appshell::button>
-                <x-appshell::button variant="primary" size="sm" type="submit">{{ __('Filter') }}</x-appshell::button>
-            </div>
-        </form>
-    </div>
+            @if($layout->activeCount() > 0)
+                <a href="{{ $layout->clearAllUrl() }}" class="filterset-clear-all">{{ __('Clear all') }}</a>
+            @endif
+        </div>
+    @endif
 </div>
-@once
-    @push('onload-scripts')
-        /* Removes unused fields from query string */
-        function submitAppShellFilter(event) {
-            event.preventDefault();
-            const form = event.target;
-            let url = new URL(form.action);
-            Array.from(form.elements).forEach((field) => {
-                if ('' != field.name && '' != field.value) {
-                    if ("selectedOptions" in field && field.selectedOptions.length > 1) {
-                        Array.from(field.selectedOptions).forEach((option) => {
-                            url.searchParams.append(field.name, option.value);
-                        });
-                    } else {
-                        url.searchParams.append(field.name, field.value);
-                    }
-                }
-            });
-
-            window.location = url.toString();
-        }
-    @endpush
-@endonce
-@push('onload-scripts')
-  document.getElementById("{{ $filterFormId }}").addEventListener("submit", submitAppShellFilter);
-@endpush

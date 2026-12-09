@@ -16,6 +16,8 @@ namespace Konekt\AppShell\Filters\Concerns;
 
 trait HasWidgetType
 {
+    use HasSegmentedPreference;
+
     private string $widgetType = 'select';
 
     public function displayAsSelect(): self
@@ -49,6 +51,15 @@ trait HasWidgetType
     public function displayAsTextField(): self
     {
         $this->widgetType = 'text';
+
+        return $this;
+    }
+
+    /** Displays the filter as a select in themes without segmented controls (see HasSegmentedPreference) */
+    public function displayAsSegmented(): self
+    {
+        $this->widgetType = 'select';
+        $this->segmented = true;
 
         return $this;
     }

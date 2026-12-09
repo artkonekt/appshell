@@ -24,6 +24,9 @@
 - Fixed the menu items not getting activated when running on Laravel Octane (the activation is refreshed when the route gets matched)
 - Changed the minimum konekt/menu version to 1.15
 - Updated the Tabler icon to v3.56.0 + added display inline-block to it
+- Changed the Trident theme's filter set to a filter bar: a search field (text filters) and a segmented control (a single-select filter with a few short options) in the header, the other filters as chips with popovers, applied instantly (other themes are unchanged)
+- Added the `FilterBarLayout` class that decides how each filter of a filter set appears on a filter bar
+- Added the `HasSegmentedPreference` filter trait with the `displayAsSegmented()` and `neverDisplayAsSegmented()` methods, used by the `HasWidgetType` trait and the `BoolTriState` filter
 
 ## 4.19.0
 ##### 2026-07-28

@@ -434,7 +434,7 @@
 
     const SELECTOR_DROPDOWN_TOGGLE = '[data-bs-toggle="dropdown"]';
     const SELECTOR_DROPDOWN_MENU = '.dropdown-menu';
-    const SELECTOR_DROPDOWN_ITEM = '.dropdown-item:not(.disabled):not(:disabled)';
+    const SELECTOR_DROPDOWN_ITEM = '.dropdown-item:not(.disabled):not(:disabled):not([hidden])';
 
     const DropdownDefault = {
         autoClose: true,
@@ -748,6 +748,9 @@
         const isEnd = event.key === 'End' || event.keyCode === 35;
 
         if (isArrowUp || isArrowDown || isHome || isEnd) {
+            // Home & End move the caret in text fields (eg. the search field of a filter popover)
+            if ((isHome || isEnd) && event.target.matches?.('input, textarea')) return;
+
             const toggleBtn = event.target.closest(SELECTOR_DROPDOWN_TOGGLE);
             const menu = event.target.closest(SELECTOR_DROPDOWN_MENU);
 
@@ -1733,6 +1736,129 @@
         if (!event.target.closest?.(SIDEBAR_PANELS) || event.relatedTarget?.closest?.(SIDEBAR_PANELS)) return;
 
         showAppMenu(null);
+    });
+
+    // ------------------------------------------------------------------------
+    // Filter set (see the trident filterset widget)
+    //  - [data-filterset-form] forms leave the empty fields out of the URL
+    //  - The search field in the header gets focused by "/", Escape clears it
+    //  - [data-filterset-option-search] fields narrow down the options of a chip popover
+    //  - [data-filterset-reveal="id"] items of the "+ Filter" menu show the chip and open its popover
+    // ------------------------------------------------------------------------
+
+    const isEditable = (element) => !!element && (element.isContentEditable || ['INPUT', 'TEXTAREA', 'SELECT'].includes(element.tagName));
+
+    const submitFilterForm = (form) => {
+        const url = new URL(form.getAttribute('action') || window.location.href, window.location.href);
+        url.search = '';
+        for (const [name, value] of new FormData(form)) {
+            if ('' !== name && '' !== value) {
+                url.searchParams.append(name, value);
+            }
+        }
+
+        window.location.assign(url.toString());
+    };
+
+    const narrowFilterOptions = (field) => {
+        const menu = field.closest(SELECTOR_DROPDOWN_MENU);
+        if (!menu) return;
+
+        const term = field.value.trim().toLocaleLowerCase();
+        let matches = 0;
+        menu.querySelectorAll('[data-filterset-option]').forEach((option) => {
+            const isMatch = '' === term || option.textContent.toLocaleLowerCase().includes(term);
+            option.hidden = !isMatch;
+            matches += isMatch ? 1 : 0;
+        });
+
+        const noMatch = menu.querySelector('[data-filterset-no-match]');
+        if (noMatch) noMatch.hidden = matches > 0;
+    };
+
+    document.addEventListener('submit', (event) => {
+        const form = event.target.closest?.('[data-filterset-form]');
+        if (!form) return;
+
+        event.preventDefault();
+        submitFilterForm(form);
+    });
+
+    document.addEventListener('input', (event) => {
+        if (event.target.matches?.('[data-filterset-option-search]')) {
+            narrowFilterOptions(event.target);
+        }
+    });
+
+    document.addEventListener('keydown', (event) => {
+        const target = event.target;
+
+        if ('/' === event.key && !event.ctrlKey && !event.metaKey && !event.altKey && !isEditable(target)) {
+            const search = document.querySelector('[data-filterset-search-field]');
+            if (search && null !== search.offsetParent) {
+                event.preventDefault();
+                search.focus();
+                search.select();
+            }
+            return;
+        }
+
+        if (target.matches?.('[data-filterset-search-field]') && 'Escape' === event.key) {
+            const hadValue = '' !== target.value;
+            target.value = '';
+            if (target.hasAttribute('data-active')) {
+                submitFilterForm(target.form);
+            } else if (!hadValue) {
+                target.blur();
+            }
+            return;
+        }
+
+        // Enter in the option search picks the first matching option instead of submitting the form
+        if (target.matches?.('[data-filterset-option-search]') && 'Enter' === event.key) {
+            event.preventDefault();
+            const menu = target.closest(SELECTOR_DROPDOWN_MENU);
+            const first = menu?.querySelector('[data-filterset-option]:not([hidden])');
+            if (!first) return;
+
+            const checkbox = first.querySelector('input[type="checkbox"]');
+            if (checkbox) {
+                checkbox.checked = !checkbox.checked;
+            } else {
+                first.click();
+            }
+        }
+    });
+
+    // Focus the first field of a chip popover once it opens
+    document.addEventListener(EVENT_DROPDOWN_SHOWN, (event) => {
+        const chip = event.target.closest?.('[data-filterset-chip]');
+        const field = chip?.querySelector('[data-filterset-autofocus]');
+        if (field) {
+            field.focus();
+            field.select?.();
+        }
+    });
+
+    document.addEventListener('click', (event) => {
+        const item = event.target.closest?.('[data-filterset-reveal]');
+        if (!item) return;
+
+        const filterset = item.closest('[data-filterset]');
+        const chip = filterset?.querySelector(`[data-filterset-chip="${CSS.escape(item.dataset.filtersetReveal)}"]`);
+        if (!chip) return;
+
+        chip.hidden = false;
+        item.hidden = true;
+        if (!item.parentElement.querySelector('[data-filterset-reveal]:not([hidden])')) {
+            item.closest('.dropdown')?.setAttribute('hidden', '');
+        }
+
+        // Deferred, so that the click closing the "+ Filter" menu doesn't close the chip's popover right away
+        const toggle = chip.querySelector('[data-bs-toggle="dropdown"]');
+        if (toggle) {
+            setTimeout(() => (window.bootstrap?.Dropdown ?? Dropdown).getOrCreateInstance(toggle).show(), 0);
+        }
     });
 
     // Expose Modal, Dropdown, Toast, Tab & Collapse to global namespace for both standalone usage & Bootstrap compatibility

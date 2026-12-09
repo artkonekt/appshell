@@ -1,0 +1,268 @@
+@use "sass:color"
+
+// Filter set: a search field and/or a segmented control in the card/section header,
+// and the remaining filters as chips on a bar below the header (see the trident filterset widget)
+
+.filterset
+  display: flex
+  flex-wrap: wrap
+  align-items: center
+  gap: .5rem .75rem
+
+.filterset-controls
+  display: flex
+  flex-wrap: wrap
+  align-items: center
+  justify-content: flex-end
+  gap: .5rem
+
+// When there is a filter bar, the filter set spreads into the header: the controls stay next to
+// the title, and the bar goes below them, spanning the full width of the header
+.card-header:has(> .card-actionbar > .filterset > .filterset-bar),
+.section-header:has(> .section-actionbar > .filterset > .filterset-bar)
+  flex-wrap: wrap
+  gap: .5rem .75rem
+
+.card-actionbar:has(> .filterset > .filterset-bar),
+.section-actionbar:has(> .filterset > .filterset-bar),
+.card-actionbar > .filterset:has(> .filterset-bar),
+.section-actionbar > .filterset:has(> .filterset-bar)
+  display: contents
+
+.filterset-bar
+  display: flex
+  flex-wrap: wrap
+  align-items: center
+  gap: .5rem
+  order: 1
+  flex-basis: 100%
+  padding-top: .75rem
+  border-top: 1px solid $color-border
+
+// Search
+.filterset-search
+  position: relative
+  margin: 0
+
+  // As tall as the segmented control next to it
+  .form-control
+    width: 13rem
+    height: calc(1.75rem + 6px)
+    padding: .25rem 1.75rem .25rem .625rem
+    border-radius: calc(#{$generic-border-radius} + 3px)
+    font-size: $font-size-sm
+    line-height: 1.25rem
+
+    &::placeholder
+      color: $color-secondary-text
+
+.filterset-search-hint
+  position: absolute
+  top: 50%
+  right: .5rem
+  transform: translateY(-50%)
+  padding: 0 .3rem
+  border: 1px solid $color-border
+  border-radius: .2rem
+  background: transparent
+  color: $color-secondary-text
+  font-family: $font-base
+  font-size: $font-size-xxs
+  line-height: 1.1rem
+  pointer-events: none
+
+  .filterset-search:focus-within &,
+  .filterset-search:has(input:not(:placeholder-shown)) &
+    display: none
+
+// Chips
+.filter-chip
+  display: inline-flex
+  align-items: center
+  max-width: 100%
+  border: 1px dashed $color-muted-text
+  border-radius: .4em // Same as the buttons
+  font-size: $font-size-sm
+  line-height: 1.25rem
+  color: $color-secondary-text
+  text-decoration: none
+  white-space: nowrap
+  transition: color .15s, background-color .15s, border-color .15s
+
+  &:hover
+    color: $color-text
+    border-color: $color-secondary-text
+    text-decoration: none
+
+  &.active
+    border-style: solid
+    border-color: color.change($color-primary, $alpha: .45)
+    background-color: color.change($color-primary, $alpha: .06)
+    color: $color-text
+
+  &[hidden]
+    display: none
+
+.filter-chip-toggle
+  display: inline-flex
+  align-items: center
+  gap: .3rem
+  min-width: 0
+  padding: .2rem .75rem
+  border: 0
+  border-radius: .4em
+  background: transparent
+  color: inherit
+  font: inherit
+  cursor: pointer
+
+  &:focus-visible
+    outline: 2px solid $color-info
+    outline-offset: 1px
+
+  .filter-chip.active &
+    padding-right: .35rem
+
+.filter-chip-value
+  overflow: hidden
+  max-width: 14rem
+  font-weight: 600
+  text-overflow: ellipsis
+
+.filter-chip-caret
+  width: 0
+  height: 0
+  margin-left: .1rem
+  border-top: .28em solid
+  border-right: .28em solid transparent
+  border-left: .28em solid transparent
+  opacity: .6
+
+.filter-chip-clear
+  display: inline-flex
+  align-items: center
+  justify-content: center
+  width: 1.25rem
+  height: 1.25rem
+  margin-right: .3rem
+  border-radius: .3em
+  color: $color-secondary-text
+  font-size: 1rem
+  line-height: 1
+  text-decoration: none
+
+  &:hover
+    background-color: color.change($color-primary, $alpha: .1)
+    color: $color-text
+    text-decoration: none
+
+.filterset-add
+  padding: .2rem .5rem
+  border: 0
+  border-radius: $generic-border-radius
+  background: transparent
+  color: $color-secondary-text
+  font: inherit
+  font-size: $font-size-sm
+  cursor: pointer
+
+  &:hover,
+  &[aria-expanded="true"]
+    color: $color-text
+    background-color: $color-light
+
+.filterset-clear-all
+  margin-left: auto
+  color: $color-secondary-text
+  font-size: $font-size-sm
+  text-decoration: underline
+  text-underline-offset: 2px
+
+  &:hover
+    color: $color-text
+
+// Popovers
+.filter-popover
+  width: 16rem
+  padding: .375rem 0
+
+  .form-control
+    width: calc(100% - .75rem)
+    margin: 0 .375rem .375rem
+
+.filter-popover-form
+  margin: 0
+
+  > .form-control:only-of-type
+    margin-top: .125rem
+
+.filter-popover-options
+  max-height: 18rem
+  overflow-y: auto
+
+  .dropdown-header
+    padding: .5rem .75rem .25rem
+
+.filter-popover-option
+  display: flex
+  align-items: center
+  gap: .5rem
+  overflow: hidden
+  line-height: 1.25
+  text-overflow: ellipsis
+  cursor: pointer
+
+  &.active
+    color: $color-text
+    background-color: $color-light
+
+    &::after
+      content: "✓"
+      margin-left: auto
+      color: $color-primary
+
+  &[hidden]
+    display: none
+
+  input[type="checkbox"]
+    flex: none
+    margin: 0
+    accent-color: $color-primary
+
+  span
+    overflow: hidden
+    text-overflow: ellipsis
+
+.filter-popover-group:has(> .filter-popover-option):not(:has(> .filter-popover-option:not([hidden])))
+  display: none
+
+.filter-popover-empty
+  padding: .5rem .75rem
+  color: $color-secondary-text
+  font-size: $font-size-sm
+
+.filter-popover-clear
+  color: $color-secondary-text
+
+.filter-popover-footer
+  display: flex
+  align-items: center
+  justify-content: space-between
+  margin-top: .375rem
+  padding: .5rem .75rem .125rem
+  border-top: 1px solid $color-border
+  font-size: $font-size-sm
+
+  a
+    color: $color-secondary-text
+
+// On narrow screens the chip popovers don't overflow the viewport
+@include media-breakpoint-down(sm)
+  .filterset-search .form-control
+    width: 100%
+
+  .filterset-search
+    flex: 1 1 10rem
+
+  .filter-popover
+    width: min(16rem, calc(100vw - 2rem))

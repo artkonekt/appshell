@@ -20,6 +20,7 @@ use Konekt\AppShell\Filters\Concerns\DoesNotAllowMultipleValues;
 use Konekt\AppShell\Filters\Concerns\HasBaseFilterAttributes;
 use Konekt\AppShell\Filters\Concerns\HasFieldSetter;
 use Konekt\AppShell\Filters\Concerns\HasPlaceholderSetter;
+use Konekt\AppShell\Filters\Concerns\HasSegmentedPreference;
 
 class BoolTriState implements Filter
 {
@@ -27,6 +28,7 @@ class BoolTriState implements Filter
     use DoesNotAllowMultipleValues;
     use HasPlaceholderSetter;
     use HasFieldSetter;
+    use HasSegmentedPreference;
 
     public function __construct(
         string $id,

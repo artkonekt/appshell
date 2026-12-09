@@ -14,7 +14,9 @@ declare(strict_types=1);
 
 namespace Konekt\AppShell\Widgets;
 
+use Illuminate\Support\Facades\Request;
 use Illuminate\Support\Facades\Route;
+use Illuminate\Support\Facades\URL;
 use Konekt\AppShell\Contracts\Filter as FilterContract;
 use Konekt\AppShell\Contracts\Theme;
 use Konekt\AppShell\Contracts\Widget;
@@ -22,6 +24,7 @@ use Konekt\AppShell\Filters\Filters;
 use Konekt\AppShell\Traits\RendersThemedWidget;
 use Konekt\AppShell\Widgets;
 use Konekt\AppShell\Widgets\Concerns\HasParent;
+use Konekt\AppShell\Widgets\FilterBar\FilterBarLayout;
 
 class FilterSet implements Widget
 {
@@ -33,6 +36,8 @@ class FilterSet implements Widget
     protected array $widgets = [];
 
     protected string $route;
+
+    private ?FilterBarLayout $layout = null;
 
     public function __construct(Theme $theme, string $route, Filters $filters)
     {
@@ -72,7 +77,24 @@ class FilterSet implements Widget
             'widgets' => $this->widgets,
             'filters' => $this->filters,
             'route' => $this->route,
+            'filterset' => $this,
         ]);
+    }
+
+    /** The filter bar layout, used by themes that display the filters on a bar (eg. Trident) */
+    public function layout(): FilterBarLayout
+    {
+        return $this->layout ??= new FilterBarLayout($this->filters, $this->baseUrl(), Request::query());
+    }
+
+    /** The URL the filters get applied to: the current one if we're on the route, so that route params are kept */
+    protected function baseUrl(): string
+    {
+        if ('' === $this->route || Route::currentRouteName() === $this->route || !Route::has($this->route)) {
+            return URL::current();
+        }
+
+        return route($this->route);
     }
 
     public function filters(): Filters
