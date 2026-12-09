@@ -43,7 +43,7 @@ trait BootsAppShellMenu
             $crm->data('icon', 'users');
 
             $crm
-                ->addSubItem('customers', __('Customers'), ['route' => ['appshell.customer.index', 'is_active=1']])
+                ->addSubItem('customers', __('Customers'), ['route' => ['appshell.customer.index', 'is_active' => '1']])
                 ->data('icon', 'customers')
                 ->activateOnUrls($this->routeWildcard('appshell.customer.index'))
                 ->allowIfUserCan('list customers');
