@@ -87,6 +87,11 @@ class FilterSet implements Widget
         return $this->layout ??= new FilterBarLayout($this->filters, $this->baseUrl(), Request::query());
     }
 
+    public function filters(): Filters
+    {
+        return $this->filters;
+    }
+
     /** The URL the filters get applied to: the current one if we're on the route, so that route params are kept */
     protected function baseUrl(): string
     {
@@ -95,10 +100,5 @@ class FilterSet implements Widget
         }
 
         return route($this->route);
-    }
-
-    public function filters(): Filters
-    {
-        return $this->filters;
     }
 }
