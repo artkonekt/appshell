@@ -21,8 +21,10 @@
             {!! icon('search') !!}
         </button>
     @endif
-    @if ($appshell->quick_links['enabled'])
-        <div class="page-header-tools">
+    <div class="page-header-tools">
+        {{-- Apps can add their own icons here with @push('topbar-tools'), using the .page-header-tool class --}}
+        @stack('topbar-tools')
+        @if ($appshell->quick_links['enabled'])
             <div class="dropdown">
                 <button class="page-header-tool" data-bs-toggle="dropdown" aria-haspopup="true"
                         aria-expanded="false" id="quicklinks" type="button" title="{{ __('Quick links') }}">
@@ -37,6 +39,6 @@
                     <li><a class="dropdown-item" href="{{ route('appshell.quicklinks.index') }}">{{ __('Add or remove quick links') }}...</a></li>
                 </ul>
             </div>
-        </div>
-    @endif
+        @endif
+    </div>
 </header>

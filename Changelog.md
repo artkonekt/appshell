@@ -39,6 +39,7 @@
 - Added the `RespondsWithFilteredList` controller trait, that responds to the async loader's requests with the filtered list fragment (+ optional out-of-band fragments) only
 - Added the `filtered-list` component, the fragment + root element of the list that the async loader reloads
 - Changed the customer list to use the async loader (with the Trident theme, filtering doesn't reload the entire page)
+- Added the `topbar-tools` stack to the Trident theme for pushing app-specific buttons to the top right
 
 ## 4.19.0
 ##### 2026-07-28
