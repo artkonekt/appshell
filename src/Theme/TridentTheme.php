@@ -58,6 +58,20 @@ class TridentTheme implements Theme
                 ThemeColor::MUTED => '#c6bfc7',
                 ColorScheme::NONE_COLOR_KEY => '#444444',
             ]),
+            // The colors of the AppShell 4 theme; keep in sync with sass/schemes/_classic.sass
+            new ColorScheme('classic', 'Classic', [
+                ThemeColor::PRIMARY => '#385170',
+                ThemeColor::SECONDARY => '#E1E3E3',
+                ThemeColor::INFO => '#4A9DBE',
+                ThemeColor::SUCCESS => '#29C79C',
+                ThemeColor::WARNING => '#E8CC67',
+                ThemeColor::DANGER => '#F2504A',
+                ThemeColor::TEXT => '#303335',
+                ThemeColor::DARK => '#0E1C2C',
+                ThemeColor::LIGHT => '#F1F3F3',
+                ThemeColor::MUTED => '#ACC0C3',
+                ColorScheme::NONE_COLOR_KEY => '#444444',
+            ]),
         ];
     }
 }

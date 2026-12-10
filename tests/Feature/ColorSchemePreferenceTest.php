@@ -77,4 +77,17 @@ class ColorSchemePreferenceTest extends TestCase
         $response->assertStatus(200);
         $response->assertSee('<html lang="en" data-trident-scheme="trident">', false);
     }
+
+    #[Test]
+    public function the_trident_layout_uses_the_color_scheme_of_the_users_preference(): void
+    {
+        require_once __DIR__ . '/../Dummies/encore.php';
+        ThemeComposer::enforceTheme(new TridentTheme());
+        Preferences::set(ColorSchemePreference::KEY, 'classic', $this->adminUser);
+
+        $response = $this->actingAs($this->adminUser)->get(route('appshell.preferences.index'));
+
+        $response->assertStatus(200);
+        $response->assertSee('<html lang="en" data-trident-scheme="classic">', false);
+    }
 }

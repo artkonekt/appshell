@@ -25,6 +25,7 @@ use Konekt\AppShell\Theme\ThemeColor;
 use Konekt\AppShell\Theme\TridentTheme;
 use Konekt\Gears\Facades\Preferences;
 use LogicException;
+use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\Attributes\Test;
 
 class ColorSchemeTest extends TestCase
@@ -41,8 +42,52 @@ class ColorSchemeTest extends TestCase
     {
         $this->assertEquals(['appshell'], array_keys((new AppShellTheme())->colorSchemes()));
         $this->assertEquals('appshell', (new AppShellTheme())->defaultColorScheme()->id());
-        $this->assertEquals(['trident'], array_keys((new TridentTheme())->colorSchemes()));
+        $this->assertEquals(['trident', 'classic'], array_keys((new TridentTheme())->colorSchemes()));
         $this->assertEquals('trident', (new TridentTheme())->defaultColorScheme()->id());
+    }
+
+    #[Test]
+    public function the_trident_themes_classic_color_scheme_has_the_appshell_4_colors(): void
+    {
+        $classic = (new TridentTheme())->withColorScheme('classic');
+
+        $this->assertEquals('Classic', $classic->colorScheme()->name());
+        $this->assertEquals('#385170', $classic->themeColorToHex(ThemeColor::PRIMARY));
+        $this->assertEquals('#29c79c', $classic->themeColorToHex(ThemeColor::SUCCESS));
+        $this->assertEquals(ThemeColor::DANGER, $classic->hexToThemeColor('#F2504A'));
+    }
+
+    #[Test]
+    #[DataProvider('tridentColorSchemes')]
+    public function the_trident_color_schemes_have_the_same_theme_colors_as_their_sass_counterparts(string $id): void
+    {
+        $sassColors = $this->readSassColorScheme(__DIR__ . "/../../src/resources/themes/trident/sass/schemes/_{$id}.sass", $id);
+        $scheme = (new TridentTheme())->colorSchemes()[$id];
+
+        $tokens = [
+            ThemeColor::PRIMARY => 'primary',
+            ThemeColor::SECONDARY => 'secondary',
+            ThemeColor::INFO => 'info',
+            ThemeColor::SUCCESS => 'success',
+            ThemeColor::WARNING => 'warning',
+            ThemeColor::DANGER => 'danger',
+            ThemeColor::TEXT => 'text',
+            ThemeColor::DARK => 'dark',
+            ThemeColor::LIGHT => 'light',
+            ThemeColor::MUTED => 'muted-text',
+        ];
+        foreach ($tokens as $themeColor => $token) {
+            $this->assertEquals(
+                strtolower($sassColors[$token]),
+                $scheme->themeColorToHex($themeColor),
+                "The `$themeColor` color of the `$id` scheme differs from the `$token` token in Sass",
+            );
+        }
+    }
+
+    public static function tridentColorSchemes(): array
+    {
+        return ['trident' => ['trident'], 'classic' => ['classic']];
     }
 
     #[Test]
@@ -142,7 +187,7 @@ class ColorSchemeTest extends TestCase
     #[Test]
     public function an_unknown_color_scheme_preference_falls_back_to_the_default(): void
     {
-        Preferences::set(ColorSchemePreference::KEY, 'classic', $this->adminUser);
+        Preferences::set(ColorSchemePreference::KEY, 'sepia', $this->adminUser);
         $this->actingAs($this->adminUser);
 
         $this->assertEquals('day', (new TwoToneTheme())->colorScheme()->id());
@@ -194,5 +239,23 @@ class ColorSchemeTest extends TestCase
 
         $this->expectException(LogicException::class);
         $theme->defaultColorScheme();
+    }
+
+    /** Returns the hex values of a Sass color scheme map, resolving the `$variable: #hex` definitions of the same file */
+    private function readSassColorScheme(string $file, string $id): array
+    {
+        $sass = file_get_contents($file);
+        preg_match_all('/^\$([\w-]+):\s*(#[0-9a-fA-F]{3,6})\s*$/m', $sass, $variables, PREG_SET_ORDER);
+        $variables = array_column($variables, 2, 1);
+
+        preg_match('/^\$color-scheme-' . $id . ':\s*\((.*?)^\)/ms', $sass, $map);
+        preg_match_all('/^\s*([\w-]+):\s*(\$[\w-]+|#[0-9a-fA-F]{3,6}),?\s*$/m', $map[1], $entries, PREG_SET_ORDER);
+
+        $result = [];
+        foreach ($entries as [, $token, $value]) {
+            $result[$token] = str_starts_with($value, '$') ? $variables[substr($value, 1)] : $value;
+        }
+
+        return $result;
     }
 }

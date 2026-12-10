@@ -46,6 +46,8 @@
 - BC: Themes using the `IsGenericTheme` trait define their colors with the `defineColorSchemes()` method, instead of the `$themeColors` property
 - Added the `data-trident-scheme` attribute to the `<html>` element of the Trident layouts, with the current color scheme's id
 - Added the color schemes to the theme tester (`?scheme=<id>` to preview one)
+- Added the Classic color scheme to the Trident theme: the colors of the AppShell 4 theme (navy apps bar and menu, slate blue primary, green accents)
+- Added color scheme tokens for the active menu link and the selected app of the Trident theme (they have no visual effect in the default color scheme)
 
 ## 4.19.0
 ##### 2026-07-28

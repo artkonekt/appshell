@@ -39,7 +39,9 @@ $sidebar-drawer-zindex: 1045
     font-size: 24px
     color: var(--tr-appbar-fg)
     &.app-selected
+      color: var(--tr-appbar-selected-fg)
       background-color: var(--tr-appbar-selected-bg)
+      box-shadow: inset 3px 0 0 var(--tr-appbar-selected-indicator)
     &:hover
       color: var(--tr-appbar-fg-hover)
     > *
@@ -139,6 +141,11 @@ $sidebar-drawer-zindex: 1045
     color: var(--tr-menu-link)
     min-height: 20px
     text-decoration: none
+    // Before :hover, so that the active link gets the hover background too
+    &.active
+      color: var(--tr-menu-link-active)
+      background-color: var(--tr-menu-link-active-bg)
+      box-shadow: inset 2px 0 0 var(--tr-menu-link-active-indicator)
     &:hover
       background-color: var(--tr-menu-link-hover-bg)
 

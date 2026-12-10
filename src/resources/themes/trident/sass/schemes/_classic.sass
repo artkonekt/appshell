@@ -1,0 +1,71 @@
+// The Classic color scheme: the colors of the AppShell 4 theme
+// (navy apps bar and menu, slate blue primary, green accents) on the Trident theme
+$classic-navy: #0e1c2c
+$classic-navy-light: #1a2e44
+$classic-blue: #385170
+$classic-cyan: #4A9DBE
+$classic-green: #29C79C
+$classic-yellow: #E8CC67
+$classic-red: #F2504A
+$classic-gray-100: #F1F3F3
+$classic-gray-150: #E1E3E3
+$classic-gray-200: #C9D0D0
+$classic-gray-400: #ACC0C3
+$classic-gray-600: #8EA1A4
+$classic-gray-800: #607375
+$classic-gray-900: #303335
+$classic-white: #FFFFFF
+
+$color-scheme-classic: (
+  primary: $classic-blue,
+  secondary: $classic-gray-150,
+  secondary-text: $classic-gray-800,
+  info: $classic-cyan,
+  success: $classic-green,
+  warning: $classic-yellow,
+  danger: $classic-red,
+  light: $classic-gray-100,
+  light-text: $classic-gray-150,
+  dark: $classic-navy,
+
+  // White text on the green, cyan and red fills wouldn't reach the 4.5:1 contrast ratio
+  on-primary: $classic-white,
+  on-secondary: $classic-gray-900,
+  on-info: $classic-navy,
+  on-success: $classic-navy,
+  on-warning: $classic-navy,
+  on-danger: $classic-navy,
+  on-dark: $classic-gray-100,
+
+  text: $classic-gray-900,
+  text-lighter: $classic-gray-800,
+  muted-text: $classic-gray-400,
+  link: $classic-blue,
+  border: $classic-gray-150,
+  surface: $classic-white,
+  surface-tinted: $classic-white,
+  shadow: $classic-navy,
+
+  frame-bg: $classic-navy-light,
+  frame-fg: $classic-white,
+  frame-tool: $classic-gray-200,
+  frame-tool-hover: $classic-white,
+  frame-tool-hover-bg: rgba(255, 255, 255, .1),
+  menu-link: $classic-gray-200,
+  menu-link-hover-bg: rgba(255, 255, 255, .08),
+  menu-link-active: $classic-white,
+  menu-link-active-bg: rgba(255, 255, 255, .08),
+  menu-link-active-indicator: $classic-green,
+  workarea-border: $classic-navy-light,
+  drawer-backdrop: $classic-navy,
+
+  appbar-bg: $classic-navy,
+  appbar-fg: $classic-gray-600,
+  appbar-fg-hover: $classic-white,
+  appbar-fg-muted: $classic-gray-600,
+  appbar-selected-fg: $classic-white,
+  appbar-selected-bg: $classic-navy-light,
+  appbar-selected-indicator: $classic-green,
+  appbar-separator: $classic-blue,
+  appbar-ring: $classic-green,
+)

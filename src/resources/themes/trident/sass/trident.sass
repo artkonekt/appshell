@@ -1,6 +1,7 @@
 @import "functions"
 @import "color-schemes"
 @import "schemes/trident"
+@import "schemes/classic"
 @import "variables"
 @import "mixins"
 
@@ -8,6 +9,9 @@
 // with the same id as the color scheme has in the TridentTheme class
 :root
   +color-scheme($color-scheme-trident)
+
+:root[data-trident-scheme="classic"]
+  +color-scheme($color-scheme-classic)
 
 @import "typography"
 @import "base"
