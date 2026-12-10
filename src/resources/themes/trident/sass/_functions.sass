@@ -1,0 +1,13 @@
+// Color helpers that work with the color scheme tokens.
+// The tokens are CSS custom properties, so Sass can't compute with them (color.change, color.mix, etc.);
+// these helpers leave the computation to the browser instead, with `color-mix()`
+
+// A translucent version of a color, eg. tr-alpha($color-primary, .35)
+@function tr-alpha($color, $alpha)
+  @if $alpha >= 1
+    @return $color
+  @return color-mix(in srgb, #{$color} #{$alpha * 100%}, transparent)
+
+// Mixes two colors, like Sass' color.mix(): $weight is the proportion of the first color
+@function tr-mix($color1, $color2, $weight: 50%)
+  @return color-mix(in srgb, #{$color1} #{$weight}, #{$color2})

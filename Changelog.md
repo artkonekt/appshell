@@ -40,6 +40,7 @@
 - Added the `filtered-list` component, the fragment + root element of the list that the async loader reloads
 - Changed the customer list to use the async loader (with the Trident theme, filtering doesn't reload the entire page)
 - Added the `topbar-tools` stack to the Trident theme for pushing app-specific buttons to the top right
+- BC: The Trident theme takes its colors from color scheme tokens (`--tr-*` CSS custom properties); its Sass color variables (`$color-primary`, etc.) can no longer be passed to Sass color functions, use `tr-alpha()` and `tr-mix()` instead
 
 ## 4.19.0
 ##### 2026-07-28

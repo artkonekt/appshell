@@ -1,0 +1,43 @@
+@use "sass:color"
+@use "sass:list"
+@use "sass:map"
+
+// Color schemes
+//
+// Every color in Trident comes from a token: a CSS custom property, named --tr-<token>.
+// A color scheme is a Sass map that gives a value to each of the tokens below;
+// the `color-scheme` mixin turns it into the custom properties.
+// The components and the layout are the same in every color scheme, only the token values differ.
+
+// Semantic colors, and the text color on their fills (eg. buttons, badges)
+$color-scheme-semantic-tokens: primary secondary secondary-text info success warning danger light light-text dark
+$color-scheme-on-fill-tokens: on-primary on-secondary on-info on-success on-warning on-danger on-dark
+// Text, lines and surfaces
+$color-scheme-base-tokens: text text-lighter muted-text link border surface surface-tinted shadow
+// The frame around the work area (titlebar and menu column), the work area's edge and the off-canvas drawer's backdrop
+$color-scheme-frame-tokens: frame-bg frame-fg frame-tool frame-tool-hover frame-tool-hover-bg menu-link menu-link-hover-bg workarea-border drawer-backdrop
+// The apps bar on the left
+$color-scheme-appbar-tokens: appbar-bg appbar-fg appbar-fg-hover appbar-fg-muted appbar-selected-bg appbar-separator appbar-ring
+
+$color-scheme-tokens: list.join($color-scheme-semantic-tokens, $color-scheme-on-fill-tokens)
+$color-scheme-tokens: list.join($color-scheme-tokens, $color-scheme-base-tokens)
+$color-scheme-tokens: list.join($color-scheme-tokens, $color-scheme-frame-tokens)
+$color-scheme-tokens: list.join($color-scheme-tokens, $color-scheme-appbar-tokens)
+
+// Colors whose lightness is shifted: the browser can't do that from a custom property, so they're computed here
+$color-scheme-strong-tokens: primary secondary-text info success warning danger
+
+=color-scheme($scheme)
+  @each $token in $color-scheme-tokens
+    @if not map.has-key($scheme, $token)
+      @error "The color scheme doesn't define the `#{$token}` color"
+  @each $token, $value in $scheme
+    @if not list.index($color-scheme-tokens, $token)
+      @error "`#{$token}` is not a color scheme token"
+    --tr-#{$token}: #{$value}
+
+  // Derived colors
+  --tr-faint-text: #{color.adjust(map.get($scheme, secondary-text), $lightness: 15%)}
+  --tr-rail-bg: #{color.mix(map.get($scheme, light), map.get($scheme, surface), 55%)}
+  @each $token in $color-scheme-strong-tokens
+    --tr-#{$token}-strong: #{color.adjust(map.get($scheme, $token), $lightness: -18%)}

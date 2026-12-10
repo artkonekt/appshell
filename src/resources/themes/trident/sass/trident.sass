@@ -1,5 +1,12 @@
+@import "functions"
+@import "color-schemes"
+@import "schemes/default"
 @import "variables"
 @import "mixins"
+
+:root
+  +color-scheme($color-scheme-default)
+
 @import "typography"
 @import "base"
 @import "breadcrumbs"
@@ -39,7 +46,8 @@
   display: flex
   align-items: center
   padding: 7px 24px 7px 0
-  background-color: $purple-touch
+  color: var(--tr-frame-fg)
+  background-color: var(--tr-frame-bg)
 
 .page-header-app-title
   flex: 0 0 230px
@@ -70,7 +78,7 @@
   width: 2rem
   height: 2rem
   padding: 0
-  color: $color-secondary-text
+  color: var(--tr-frame-tool)
   background-color: transparent
   border: 0
   border-radius: $generic-border-radius
@@ -79,8 +87,8 @@
   &:hover,
   &:focus,
   &[aria-expanded="true"]
-    color: $color-text
-    background-color: $purple-touch-darker
+    color: var(--tr-frame-tool-hover)
+    background-color: var(--tr-frame-tool-hover-bg)
 
 // The hamburger that opens the off-canvas sidebar and the search icon/back button; only on narrow screens
 .page-header-tool.sidebar-toggle,
@@ -104,7 +112,7 @@
 
 .page-search-input
   padding-left: 2.25rem
-  background-color: $white
+  background-color: $color-surface
 
 .page-header-breadcrumbbar
   display: flex
@@ -112,7 +120,7 @@
   align-items: center
   gap: 1rem
   padding: 12px 24px
-  background-color: $white
+  background-color: $color-surface
   border-bottom: 1px solid $color-border
   border-top-left-radius: calc(#{$workarea-border-radius} - 1px)
 
@@ -165,12 +173,12 @@
   margin: 1px
 
 .nav-app-selected
-  background-color: #f1f1f1
+  background-color: $color-light
 
 .filters
   margin: 15px 0
   padding-bottom: 15px
-  border-bottom: 1px solid #f1f1f1
+  border-bottom: 1px solid $color-light
 
 .avatar
   border-radius: 50em
@@ -279,7 +287,7 @@
     &:hover,
     &:focus-visible
       color: $color-text
-      background-color: $purple-touch
+      background-color: $color-light
 
   .page-actionbar
     flex-wrap: wrap

@@ -1,0 +1,69 @@
+@use "sass:color"
+
+// The default Trident palette
+$navy-deep: #041727
+$blue: #146EBE
+$grey-blue: #546783
+//$light-blue: #75A0D2
+$amethyst: #9593C4
+$rose-red: #CF5F89
+$rajah: #FFB072
+$jasmine: #F9DF79
+$mercury: #E8E8E4
+$mercury-darker: #c6bfc7
+$purple-touch: #F1F0F0
+$purple-touch-darker: #EAE0E1
+$black: #0D1D32
+$grey: #79808c
+$grey-darker: #494d55
+$white-almost: #FEFCFE
+$white: #FFFFFF
+$silver: #e8e8e8
+
+$color-scheme-default: (
+  primary: $navy-deep,
+  secondary: $mercury,
+  secondary-text: $grey,
+  info: $blue,
+  success: $amethyst,
+  warning: $rajah,
+  danger: $rose-red,
+  light: $purple-touch,
+  light-text: $purple-touch-darker,
+  dark: $black,
+
+  on-primary: $white-almost,
+  on-secondary: $black,
+  on-info: $white-almost,
+  on-success: $white-almost,
+  on-warning: $black,
+  on-danger: $white-almost,
+  on-dark: $purple-touch,
+
+  text: $black,
+  text-lighter: $grey-darker,
+  muted-text: $mercury-darker,
+  link: $grey-darker,
+  border: color.change($mercury, $alpha: 0.9),
+  surface: $white,
+  surface-tinted: $white-almost,
+  shadow: $black,
+
+  frame-bg: $purple-touch,
+  frame-fg: $black,
+  frame-tool: $grey,
+  frame-tool-hover: $black,
+  frame-tool-hover-bg: $purple-touch-darker,
+  menu-link: $grey-darker,
+  menu-link-hover-bg: color.change($mercury, $alpha: 0.9),
+  workarea-border: $silver,
+  drawer-backdrop: $navy-deep,
+
+  appbar-bg: $silver,
+  appbar-fg: $black,
+  appbar-fg-hover: $blue,
+  appbar-fg-muted: $grey,
+  appbar-selected-bg: $purple-touch,
+  appbar-separator: $mercury-darker,
+  appbar-ring: $mercury-darker,
+)

@@ -1,5 +1,3 @@
-@use "sass:color"
-
 .card
   display: flex
   flex-direction: column
@@ -9,7 +7,7 @@
   border-radius: $generic-border-radius
   border: 1px solid $color-border
   color: $color-text-lighter
-  box-shadow: 0 0 6px color.adjust($color-border, $alpha: 0.01)
+  box-shadow: 0 0 6px $color-border
 
 
 .card-body
@@ -51,30 +49,30 @@
 .card-icon
   font-size: 1.75rem!important
 
-=card-accent-variant($color, $link-color)
-  border-color: $color
-  box-shadow: 0 0 6px color.adjust($color, $alpha: 0.01)
+=card-accent-variant($color, $alpha, $link-color)
+  border-color: tr-alpha($color, $alpha)
+  box-shadow: 0 0 6px tr-alpha($color, $alpha + 0.01)
 
 .card-accent-primary
-  +card-accent-variant($color-primary-dimmed, $color-primary)
+  +card-accent-variant($color-primary, 0.35, $color-primary)
 
 .card-accent-secondary
-  +card-accent-variant($color-secondary-dimmed, $color-secondary-text)
+  +card-accent-variant($color-secondary-text, 0.35, $color-secondary-text)
 
 .card-accent-info
-  +card-accent-variant($color-info-dimmed, $color-info)
+  +card-accent-variant($color-info, 0.35, $color-info)
 
 .card-accent-success
-  +card-accent-variant($color-success-dimmed, $color-success)
+  +card-accent-variant($color-success, 0.35, $color-success)
 
 .card-accent-warning
-  +card-accent-variant($color-warning-dimmed, $color-warning)
+  +card-accent-variant($color-warning, 0.35, $color-warning)
 
 .card-accent-danger
-  +card-accent-variant($color-danger-dimmed, $color-danger)
+  +card-accent-variant($color-danger, 0.35, $color-danger)
 
 .card-accent-light
-  +card-accent-variant($color-light, $color-light-text)
+  +card-accent-variant($color-light, 1, $color-light-text)
 
 .card-accent-dark
-  +card-accent-variant($color-dark-dimmed, $color-dark)
+  +card-accent-variant($color-dark, 0.35, $color-dark)

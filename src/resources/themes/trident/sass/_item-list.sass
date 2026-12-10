@@ -15,7 +15,7 @@
   transition: background-color .15s
 
   &:hover
-    background-color: rgba($color-light, .6)
+    background-color: tr-alpha($color-light, .6)
 
 .item-list-plain
   border-top: 0
@@ -146,7 +146,7 @@
   gap: .625rem
   padding: .625rem .75rem .625rem 1rem
   overflow: hidden
-  background-color: $white
+  background-color: $color-surface
   border: 1px solid $color-border
   border-radius: $generic-border-radius
 
@@ -201,7 +201,7 @@
   overflow: hidden
   border: 1px solid $color-border
   border-radius: $generic-border-radius
-  background-color: $white
+  background-color: $color-surface
   text-align: center
 
 .date-tile-month
@@ -213,7 +213,7 @@
   letter-spacing: .06em
   line-height: .875rem
   text-transform: uppercase
-  color: $white
+  color: $color-on-primary
 
 .date-tile-day
   display: block

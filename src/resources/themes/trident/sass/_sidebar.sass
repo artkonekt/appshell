@@ -1,7 +1,5 @@
-@use "sass:color"
-
-$appbar-bg: #e8e8e8
-$menubar-bg: $purple-touch
+$appbar-bg: var(--tr-appbar-bg)
+$menubar-bg: var(--tr-frame-bg)
 $sidebar-drawer-zindex: 1045
 
 // The apps bar is as high as the screen and stays in place when the page scrolls,
@@ -39,11 +37,11 @@ $sidebar-drawer-zindex: 1045
   > a
     display: block
     font-size: 24px
-    color: $color-text
+    color: var(--tr-appbar-fg)
     &.app-selected
-      background-color: $menubar-bg
+      background-color: var(--tr-appbar-selected-bg)
     &:hover
-      color: $blue
+      color: var(--tr-appbar-fg-hover)
     > *
       width: 32px
       padding: 17px 0
@@ -81,10 +79,10 @@ $sidebar-drawer-zindex: 1045
   justify-content: flex-end
   margin-bottom: 17px
   > a
-    color: $color-secondary-text
+    color: var(--tr-appbar-fg-muted)
     padding-top: 17px
     &.app-selected, &:hover
-      color: $color-text
+      color: var(--tr-appbar-fg)
     // Fixed size, so that the bar doesn't jump while the icon library is loading (see primary apps)
     &[data-app]
       display: flex
@@ -117,7 +115,7 @@ $sidebar-drawer-zindex: 1045
   &:focus-visible,
   &[aria-expanded="true"]
     > .avatar
-      box-shadow: 0 0 0 2px $mercury-darker
+      box-shadow: 0 0 0 2px var(--tr-appbar-ring)
 
 .sidebar-apps-item-separator
   display: block
@@ -125,26 +123,27 @@ $sidebar-drawer-zindex: 1045
   width: 66.667%
   height: 0
   margin-top: 17px
-  border-top: 1px solid $mercury-darker
+  border-top: 1px solid var(--tr-appbar-separator)
 
 #sidebar-menu
   flex: 0 0 230px
   box-sizing: border-box
   background-color: $menubar-bg
+  color: var(--tr-frame-fg)
   padding: 20px 12px 20px 20px
 
 .sidebar-menu
   padding-top: .5rem
   a
     border-radius: $generic-border-radius
-    color: $color-text-lighter
+    color: var(--tr-menu-link)
     min-height: 20px
     text-decoration: none
     &:hover
-      background-color: $color-border
+      background-color: var(--tr-menu-link-hover-bg)
 
 .sidebar-menu-item
-  color: $color-text-lighter
+  color: var(--tr-menu-link)
   text-decoration: none
   font-weight: 600
   padding: 6px 8px 9px
@@ -234,7 +233,7 @@ $sidebar-drawer-transition: transform .28s ease, visibility .28s
     position: fixed
     inset: 0
     z-index: $sidebar-drawer-zindex - 1
-    background-color: color.change($navy-deep, $alpha: .38)
+    background-color: tr-alpha(var(--tr-drawer-backdrop), .38)
     opacity: 0
     pointer-events: none
     transition: opacity .28s ease
@@ -243,7 +242,7 @@ $sidebar-drawer-transition: transform .28s ease, visibility .28s
     #sidebar-menu
       visibility: visible
       transform: none
-      box-shadow: 4px 0 18px color.change($navy-deep, $alpha: .15)
+      box-shadow: 4px 0 18px tr-alpha(var(--tr-drawer-backdrop), .15)
 
     .sidebar-backdrop
       opacity: 1
