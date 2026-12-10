@@ -18,6 +18,9 @@ use Konekt\AppShell\Exceptions\UnknownLayoutException;
 
 trait IsGenericTheme
 {
+    /** The array key of the ThemeColor::NONE color, since its `null` value can't be used as an array offset */
+    private const string NONE_COLOR_KEY = '';
+
     public static function getName(): string
     {
         return self::$name;
@@ -40,12 +43,13 @@ trait IsGenericTheme
 
     public function themeColorToHex(?string $themeColorName): string
     {
-        if (!isset($this->themeColors[$themeColorName])) {
+        $key = $themeColorName ?? self::NONE_COLOR_KEY;
+        if (!isset($this->themeColors[$key])) {
             // #777: last resort fallback. Can be read on white, black and light gray backgrounds.
-            return strtolower($this->themeColors[ThemeColor::defaultValue()] ?? '#777');
+            return strtolower($this->themeColors[ThemeColor::defaultValue() ?? self::NONE_COLOR_KEY] ?? '#777');
         }
 
-        return strtolower($this->themeColors[$themeColorName]);
+        return strtolower($this->themeColors[$key]);
     }
 
     public function hexToThemeColor(string $hexColor): ?string

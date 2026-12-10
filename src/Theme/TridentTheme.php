@@ -46,7 +46,7 @@ class TridentTheme implements Theme
         ThemeColor::DARK => '#0D1D32',
         ThemeColor::LIGHT => '#F1F0F0',
         ThemeColor::MUTED => '#c6bfc7',
-        ThemeColor::NONE => '#444444',
+        self::NONE_COLOR_KEY => '#444444',
     ];
 
     public function __construct()
