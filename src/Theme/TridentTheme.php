@@ -35,24 +35,29 @@ class TridentTheme implements Theme
         'print' => 'trident::layouts.print',
     ];
 
-    private array $themeColors = [
-        ThemeColor::PRIMARY => '#041727',
-        ThemeColor::SECONDARY => '#E8E8E4',
-        ThemeColor::INFO => '#146EBE',
-        ThemeColor::SUCCESS => '#9593C4',
-        ThemeColor::WARNING => '#FFB072',
-        ThemeColor::DANGER => '#CF5F89',
-        ThemeColor::TEXT => '#0D1D32',
-        ThemeColor::DARK => '#0D1D32',
-        ThemeColor::LIGHT => '#F1F0F0',
-        ThemeColor::MUTED => '#c6bfc7',
-        self::NONE_COLOR_KEY => '#444444',
-    ];
-
     public function __construct()
     {
         if (!self::$viewNamespaceRegistered) {
             View::addNamespace(self::$viewNamespace, dirname(__DIR__) . '/resources/themes/trident/views');
         }
+    }
+
+    protected function defineColorSchemes(): array
+    {
+        return [
+            new ColorScheme('trident', 'Trident', [
+                ThemeColor::PRIMARY => '#041727',
+                ThemeColor::SECONDARY => '#E8E8E4',
+                ThemeColor::INFO => '#146EBE',
+                ThemeColor::SUCCESS => '#9593C4',
+                ThemeColor::WARNING => '#FFB072',
+                ThemeColor::DANGER => '#CF5F89',
+                ThemeColor::TEXT => '#0D1D32',
+                ThemeColor::DARK => '#0D1D32',
+                ThemeColor::LIGHT => '#F1F0F0',
+                ThemeColor::MUTED => '#c6bfc7',
+                ColorScheme::NONE_COLOR_KEY => '#444444',
+            ]),
+        ];
     }
 }

@@ -14,12 +14,30 @@ declare(strict_types=1);
 
 namespace Konekt\AppShell\Theme;
 
+use Illuminate\Support\Facades\Auth;
+use Konekt\AppShell\Contracts\ColorScheme;
 use Konekt\AppShell\Exceptions\UnknownLayoutException;
+use Konekt\AppShell\Preferences\ColorSchemePreference;
+use Konekt\Gears\Facades\Preferences;
+use LogicException;
 
 trait IsGenericTheme
 {
-    /** The array key of the ThemeColor::NONE color, since its `null` value can't be used as an array offset */
-    private const string NONE_COLOR_KEY = '';
+    /** @var array<string, ColorScheme>|null */
+    private ?array $colorSchemeInstances = null;
+
+    private ?string $pickedColorScheme = null;
+
+    private static ?string $defaultColorSchemeId = null;
+
+    /**
+     * Sets the theme's default color scheme, eg. in a service provider: TridentTheme::setDefaultColorScheme('classic').
+     * The default is the first color scheme of the theme, unless it's set; null restores that.
+     */
+    public static function setDefaultColorScheme(?string $id): void
+    {
+        self::$defaultColorSchemeId = $id;
+    }
 
     public static function getName(): string
     {
@@ -43,28 +61,71 @@ trait IsGenericTheme
 
     public function themeColorToHex(?string $themeColorName): string
     {
-        $key = $themeColorName ?? self::NONE_COLOR_KEY;
-        if (!isset($this->themeColors[$key])) {
-            // #777: last resort fallback. Can be read on white, black and light gray backgrounds.
-            return strtolower($this->themeColors[ThemeColor::defaultValue() ?? self::NONE_COLOR_KEY] ?? '#777');
-        }
-
-        return strtolower($this->themeColors[$key]);
+        return $this->colorScheme()->themeColorToHex($themeColorName);
     }
 
     public function hexToThemeColor(string $hexColor): ?string
     {
-        foreach (ThemeColor::values() as $themeColor) {
-            if (strtolower($hexColor) === $this->themeColorToHex($themeColor)) {
-                return $themeColor;
-            }
-        }
-
-        return null;
+        return $this->colorScheme()->hexToThemeColor($hexColor);
     }
 
     public function viewNamespace(): string
     {
         return self::$viewNamespace;
     }
+
+    public function colorSchemes(): array
+    {
+        if (null === $this->colorSchemeInstances) {
+            $this->colorSchemeInstances = [];
+            foreach ($this->defineColorSchemes() as $colorScheme) {
+                $this->colorSchemeInstances[$colorScheme->id()] = $colorScheme;
+            }
+
+            if (empty($this->colorSchemeInstances)) {
+                throw new LogicException(sprintf('The %s theme must define at least one color scheme', $this->getName()));
+            }
+        }
+
+        return $this->colorSchemeInstances;
+    }
+
+    public function defaultColorScheme(): ColorScheme
+    {
+        $colorSchemes = $this->colorSchemes();
+        if (null === self::$defaultColorSchemeId) {
+            return reset($colorSchemes);
+        }
+
+        return $colorSchemes[self::$defaultColorSchemeId] ?? throw new LogicException(
+            sprintf(
+                'The default color scheme of the %s theme is set to `%s`, but the theme has no such color scheme',
+                $this->getName(),
+                self::$defaultColorSchemeId,
+            )
+        );
+    }
+
+    public function colorScheme(): ColorScheme
+    {
+        // Guests have no preferences
+        $id = $this->pickedColorScheme ?? (Auth::check() ? Preferences::get(ColorSchemePreference::KEY) : null);
+
+        return (is_string($id) ? $this->colorSchemes()[$id] ?? null : null) ?? $this->defaultColorScheme();
+    }
+
+    public function withColorScheme(string $id): static
+    {
+        $clone = clone $this;
+        $clone->pickedColorScheme = $id;
+
+        return $clone;
+    }
+
+    /**
+     * The theme's color schemes; the first one is the default
+     *
+     * @return ColorScheme[]
+     */
+    abstract protected function defineColorSchemes(): array;
 }

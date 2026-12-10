@@ -1,11 +1,13 @@
 @import "functions"
 @import "color-schemes"
-@import "schemes/default"
+@import "schemes/trident"
 @import "variables"
 @import "mixins"
 
+// The default color scheme is on the root; the others go on `:root[data-trident-scheme="<id>"]`,
+// with the same id as the color scheme has in the TridentTheme class
 :root
-  +color-scheme($color-scheme-default)
+  +color-scheme($color-scheme-trident)
 
 @import "typography"
 @import "base"

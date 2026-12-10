@@ -15,6 +15,7 @@ declare(strict_types=1);
 namespace Konekt\AppShell\Providers;
 
 use Illuminate\Support\ServiceProvider;
+use Konekt\AppShell\Preferences\ColorSchemePreference;
 use Konekt\AppShell\Preferences\DateFormatPreference;
 use Konekt\AppShell\Preferences\DateTimeFormatPreference;
 use Konekt\AppShell\Preferences\QuickLinksPreference;
@@ -56,6 +57,7 @@ class PreferencesProvider extends ServiceProvider
         $this->preferencesRegistry->add(new DateTimeFormatPreference());
         $this->preferencesRegistry->add(new TimeFormatPreference());
         $this->preferencesRegistry->add(new QuickLinksPreference());
+        $this->preferencesRegistry->add(new ColorSchemePreference());
     }
 
     protected function buildPreferencesTree(TreeBuilder $ui)
@@ -81,6 +83,16 @@ class PreferencesProvider extends ServiceProvider
                ['select', ['label' => __('Time Format')]],
                TimeFormatPreference::KEY
            );
+
+        // There's nothing to pick from if the theme has a single color scheme
+        if (count(theme()->colorSchemes()) > 1) {
+            $ui->addChildNode('general', 'appearance', __('Appearance'))
+               ->addPreferenceItem(
+                   'appearance',
+                   ['select', ['label' => __('Color Scheme')]],
+                   ColorSchemePreference::KEY
+               );
+        }
 
         $this->preferencesTreeIsBuilt = true;
     }

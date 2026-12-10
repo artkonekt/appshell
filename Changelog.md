@@ -41,6 +41,11 @@
 - Changed the customer list to use the async loader (with the Trident theme, filtering doesn't reload the entire page)
 - Added the `topbar-tools` stack to the Trident theme for pushing app-specific buttons to the top right
 - BC: The Trident theme takes its colors from color scheme tokens (`--tr-*` CSS custom properties); its Sass color variables (`$color-primary`, etc.) can no longer be passed to Sass color functions, use `tr-alpha()` and `tr-mix()` instead
+- Added color schemes: each theme has one or more (the first one is the default, unless set by eg. `TridentTheme::setDefaultColorScheme('classic')`), and users can pick one in their preferences (`appshell.ui.color_scheme`, shown when the theme has more than one)
+- BC: Added the `colorSchemes()`, `defaultColorScheme()`, `colorScheme()` and `withColorScheme()` methods to the `Theme` interface; `themeColorToHex()` and `hexToThemeColor()` use the current color scheme
+- BC: Themes using the `IsGenericTheme` trait define their colors with the `defineColorSchemes()` method, instead of the `$themeColors` property
+- Added the `data-trident-scheme` attribute to the `<html>` element of the Trident layouts, with the current color scheme's id
+- Added the color schemes to the theme tester (`?scheme=<id>` to preview one)
 
 ## 4.19.0
 ##### 2026-07-28

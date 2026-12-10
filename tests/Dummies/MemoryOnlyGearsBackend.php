@@ -59,7 +59,7 @@ class MemoryOnlyGearsBackend implements Backend
 
     public function setPreferences(array $preferences, $userId)
     {
-        $this->preferences[$userId] = array_merge($this->settings[$userId], $preferences);
+        $this->preferences[$userId] = array_merge($this->preferences[$userId] ?? [], $preferences);
     }
 
     public function removeSetting($key)
