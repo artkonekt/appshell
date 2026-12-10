@@ -24,6 +24,9 @@ interface ColorScheme
 
     public function name(): string;
 
+    /** Whether the color scheme's chrome (eg. the sidebar, the apps bar) is dark, so that it needs a logo made for dark backgrounds */
+    public function hasDarkChrome(): bool;
+
     /** Returns the hex value of a theme color (see the ThemeColor enum) in this color scheme */
     public function themeColorToHex(?string $themeColorName): string;
 

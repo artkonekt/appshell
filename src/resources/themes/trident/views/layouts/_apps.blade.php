@@ -1,7 +1,7 @@
 @php($activeApp ??= helper('apps')->active())
 <nav id="sidebar-apps">
     <nav class="sidebar-apps-primary">
-        <a href="{{ $appshell->url }}" class="sidebar-apps-logo"><img src="{{ $appshell->logoUri ?: '/img/trident.svg' }}" class="logo" width="32" height="32" alt="{{ $appshell->name }}" title="{{ $appshell->name }} Home" /></a>
+        <a href="{{ $appshell->url }}" class="sidebar-apps-logo"><img src="{{ $appshell->logoUriFor($theme->colorScheme()) ?: '/img/trident.svg' }}" class="logo" width="32" height="32" alt="{{ $appshell->name }}" title="{{ $appshell->name }} Home" /></a>
         @auth
             @foreach(helper('apps')->primary() as $app)
                 @include('trident::layouts._app_link')

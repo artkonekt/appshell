@@ -15,11 +15,14 @@ declare(strict_types=1);
 namespace Konekt\AppShell\Tests\Feature;
 
 use Konekt\AppShell\Preferences\ColorSchemePreference;
+use Konekt\AppShell\Settings\UiLogoUriOnDarkSetting;
+use Konekt\AppShell\Settings\UiLogoUriSetting;
 use Konekt\AppShell\Tests\Dummies\TwoToneTheme;
 use Konekt\AppShell\Tests\TestCase;
 use Konekt\AppShell\Theme\TridentTheme;
 use Konekt\AppShell\ViewComposers\ThemeComposer;
 use Konekt\Gears\Facades\Preferences;
+use Konekt\Gears\Facades\Settings;
 use PHPUnit\Framework\Attributes\Test;
 
 class ColorSchemePreferenceTest extends TestCase
@@ -89,5 +92,23 @@ class ColorSchemePreferenceTest extends TestCase
 
         $response->assertStatus(200);
         $response->assertSee('<html lang="en" data-trident-scheme="classic">', false);
+    }
+
+    #[Test]
+    public function the_trident_layout_uses_the_logo_that_fits_the_color_scheme(): void
+    {
+        require_once __DIR__ . '/../Dummies/encore.php';
+        ThemeComposer::enforceTheme(new TridentTheme());
+        Settings::set(UiLogoUriSetting::KEY, '/logo-blue.svg');
+        Settings::set(UiLogoUriOnDarkSetting::KEY, '/logo-white.svg');
+
+        $this->actingAs($this->adminUser)->get(route('appshell.preferences.index'))
+            ->assertSee('src="/logo-blue.svg"', false)
+            ->assertDontSee('/logo-white.svg');
+
+        Preferences::set(ColorSchemePreference::KEY, 'classic', $this->adminUser);
+        $this->actingAs($this->adminUser)->get(route('appshell.preferences.index'))
+            ->assertSee('src="/logo-white.svg"', false)
+            ->assertDontSee('/logo-blue.svg');
     }
 }

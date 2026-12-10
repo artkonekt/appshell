@@ -48,6 +48,9 @@
 - Added the color schemes to the theme tester (`?scheme=<id>` to preview one)
 - Added the Classic color scheme to the Trident theme: the colors of the AppShell 4 theme (navy apps bar and menu, slate blue primary, green accents)
 - Added color scheme tokens for the active menu link and the selected app of the Trident theme (they have no visual effect in the default color scheme)
+- Added the dark chrome flag to the color schemes (`ColorScheme::hasDarkChrome()`): the apps bar, the menu and the public pages' background are dark
+- Added the `appshell.ui.logo_uri_on_dark` setting (config: `ui.logo_uri_on_dark`), the logo used by the color schemes with dark chrome; `UiConfig::logoUriFor($colorScheme)` returns the logo for a color scheme
+- Fixed the Trident public layout's brand name color on a dark frame background
 
 ## 4.19.0
 ##### 2026-07-28

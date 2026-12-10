@@ -71,7 +71,7 @@ class TridentTheme implements Theme
                 ThemeColor::LIGHT => '#F1F3F3',
                 ThemeColor::MUTED => '#ACC0C3',
                 ColorScheme::NONE_COLOR_KEY => '#444444',
-            ]),
+            ], darkChrome: true),
         ];
     }
 }

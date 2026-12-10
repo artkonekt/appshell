@@ -47,7 +47,7 @@ final class AppShellTheme implements Theme
                 ThemeColor::LIGHT => '#F1F3F3',
                 ThemeColor::MUTED => '#8EA1A4',
                 ColorScheme::NONE_COLOR_KEY => '#444444',
-            ]),
+            ], darkChrome: true),
         ];
     }
 }

@@ -14,6 +14,8 @@ declare(strict_types=1);
 
 namespace Konekt\AppShell\Ui;
 
+use Konekt\AppShell\Contracts\ColorScheme;
+use Konekt\AppShell\Settings\UiLogoUriOnDarkSetting;
 use Konekt\AppShell\Settings\UiLogoUriSetting;
 use Konekt\AppShell\Settings\UiNameSetting;
 use Konekt\AppShell\Settings\UiThemeSetting;
@@ -31,7 +33,8 @@ final class UiConfig
     private static array $settingBased = [
         'name' => UiNameSetting::KEY,
         'theme' => UiThemeSetting::KEY,
-        'logoUri' => UiLogoUriSetting::KEY
+        'logoUri' => UiLogoUriSetting::KEY,
+        'logoUriOnDark' => UiLogoUriOnDarkSetting::KEY,
     ];
 
     private array $data;
@@ -50,6 +53,16 @@ final class UiConfig
         }
 
         return $this->data[$name];
+    }
+
+    /** Returns the logo that fits the color scheme: the one for dark backgrounds if the scheme has a dark chrome and there's such a logo */
+    public function logoUriFor(ColorScheme $colorScheme): ?string
+    {
+        if ($colorScheme->hasDarkChrome() && !empty($logoOnDark = $this->logoUriOnDark)) {
+            return $logoOnDark;
+        }
+
+        return $this->logoUri;
     }
 
     public function isSearchEnabled(): bool

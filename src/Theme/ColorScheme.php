@@ -24,11 +24,13 @@ final class ColorScheme implements ColorSchemeContract
     /**
      * @param array<string, string> $themeColors The hex values of the theme colors, keyed by the ThemeColor values,
      *                                           plus the NONE_COLOR_KEY for the color of ThemeColor::NONE
+     * @param bool $darkChrome Whether the chrome (eg. the sidebar, the apps bar) is dark
      */
     public function __construct(
         private readonly string $id,
         private readonly string $name,
         private readonly array $themeColors,
+        private readonly bool $darkChrome = false,
     ) {
     }
 
@@ -40,6 +42,11 @@ final class ColorScheme implements ColorSchemeContract
     public function name(): string
     {
         return $this->name;
+    }
+
+    public function hasDarkChrome(): bool
+    {
+        return $this->darkChrome;
     }
 
     public function themeColorToHex(?string $themeColorName): string
