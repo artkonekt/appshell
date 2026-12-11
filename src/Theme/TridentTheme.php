@@ -45,7 +45,7 @@ class TridentTheme implements Theme
     protected function defineColorSchemes(): array
     {
         return [
-            new ColorScheme('trident', 'Trident', [
+            new ColorScheme('zinc', 'Zinc', [
                 ThemeColor::PRIMARY => '#041727',
                 ThemeColor::SECONDARY => '#E8E8E4',
                 ThemeColor::INFO => '#146EBE',
@@ -58,8 +58,8 @@ class TridentTheme implements Theme
                 ThemeColor::MUTED => '#c6bfc7',
                 ColorScheme::NONE_COLOR_KEY => '#444444',
             ], swatch: ['#E8E8E4', '#041727']),
-            // The colors of the AppShell 4 theme; keep in sync with sass/schemes/_classic.sass
-            new ColorScheme('classic', 'Classic', [
+            // The colors of the AppShell 4 theme; keep in sync with sass/schemes/_slate-blue.sass
+            new ColorScheme('slate-blue', 'Slate blue', [
                 ThemeColor::PRIMARY => '#385170',
                 ThemeColor::SECONDARY => '#E1E3E3',
                 ThemeColor::INFO => '#4A9DBE',

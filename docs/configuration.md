@@ -52,7 +52,7 @@ There are two logos:
 | Config Key                                | Setting                        | Used                                                                      |
 |:------------------------------------------|:-------------------------------|:--------------------------------------------------------------------------|
 | `konekt.app_shell.ui.logo_uri`            | `appshell.ui.logo_uri`         | By the color schemes with a light chrome, eg. Trident's default           |
-| `konekt.app_shell.ui.logo_uri_on_dark`    | `appshell.ui.logo_uri_on_dark` | By the color schemes with a dark chrome, eg. Trident's Classic, AppShell  |
+| `konekt.app_shell.ui.logo_uri_on_dark`    | `appshell.ui.logo_uri_on_dark` | By the color schemes with a dark chrome, eg. Trident's Slate blue, AppShell |
 
 The on-dark logo is optional (added in v5.0): if it's not set, every color scheme uses `logo_uri`.
 See [Color Schemes](themes.md#color-schemes) for more.

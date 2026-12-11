@@ -38,8 +38,8 @@ class LogoForColorSchemeTest extends TestCase
     {
         $trident = (new TridentTheme())->colorSchemes();
 
-        $this->assertFalse($trident['trident']->hasDarkChrome());
-        $this->assertTrue($trident['classic']->hasDarkChrome());
+        $this->assertFalse($trident['zinc']->hasDarkChrome());
+        $this->assertTrue($trident['slate-blue']->hasDarkChrome());
         $this->assertTrue((new AppShellTheme())->defaultColorScheme()->hasDarkChrome());
     }
 

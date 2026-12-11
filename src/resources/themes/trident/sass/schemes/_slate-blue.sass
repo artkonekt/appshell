@@ -1,0 +1,71 @@
+// The Slate blue color scheme: the colors of the AppShell 4 theme
+// (navy apps bar and menu, slate blue primary, green accents) on the Trident theme
+$slate-blue-navy: #0e1c2c
+$slate-blue-navy-light: #1a2e44
+$slate-blue-blue: #385170
+$slate-blue-cyan: #4A9DBE
+$slate-blue-green: #29C79C
+$slate-blue-yellow: #E8CC67
+$slate-blue-red: #F2504A
+$slate-blue-gray-100: #F1F3F3
+$slate-blue-gray-150: #E1E3E3
+$slate-blue-gray-200: #C9D0D0
+$slate-blue-gray-400: #ACC0C3
+$slate-blue-gray-600: #8EA1A4
+$slate-blue-gray-800: #607375
+$slate-blue-gray-900: #303335
+$slate-blue-white: #FFFFFF
+
+$color-scheme-slate-blue: (
+  primary: $slate-blue-blue,
+  secondary: $slate-blue-gray-150,
+  secondary-text: $slate-blue-gray-800,
+  info: $slate-blue-cyan,
+  success: $slate-blue-green,
+  warning: $slate-blue-yellow,
+  danger: $slate-blue-red,
+  light: $slate-blue-gray-100,
+  light-text: $slate-blue-gray-150,
+  dark: $slate-blue-navy,
+
+  // White text on the green, cyan and red fills wouldn't reach the 4.5:1 contrast ratio
+  on-primary: $slate-blue-white,
+  on-secondary: $slate-blue-gray-900,
+  on-info: $slate-blue-navy,
+  on-success: $slate-blue-navy,
+  on-warning: $slate-blue-navy,
+  on-danger: $slate-blue-navy,
+  on-dark: $slate-blue-gray-100,
+
+  text: $slate-blue-gray-900,
+  text-lighter: $slate-blue-gray-800,
+  muted-text: $slate-blue-gray-400,
+  link: $slate-blue-blue,
+  border: $slate-blue-gray-150,
+  surface: $slate-blue-white,
+  surface-tinted: $slate-blue-white,
+  shadow: $slate-blue-navy,
+
+  frame-bg: $slate-blue-navy-light,
+  frame-fg: $slate-blue-white,
+  frame-tool: $slate-blue-gray-200,
+  frame-tool-hover: $slate-blue-white,
+  frame-tool-hover-bg: rgba(255, 255, 255, .1),
+  menu-link: $slate-blue-gray-200,
+  menu-link-hover-bg: rgba(255, 255, 255, .08),
+  menu-link-active: $slate-blue-white,
+  menu-link-active-bg: rgba(255, 255, 255, .08),
+  menu-link-active-indicator: $slate-blue-green,
+  workarea-border: $slate-blue-navy-light,
+  drawer-backdrop: $slate-blue-navy,
+
+  appbar-bg: $slate-blue-navy,
+  appbar-fg: $slate-blue-gray-600,
+  appbar-fg-hover: $slate-blue-white,
+  appbar-fg-muted: $slate-blue-gray-600,
+  appbar-selected-fg: $slate-blue-white,
+  appbar-selected-bg: $slate-blue-navy-light,
+  appbar-selected-indicator: $slate-blue-green,
+  appbar-separator: $slate-blue-blue,
+  appbar-ring: $slate-blue-green,
+)

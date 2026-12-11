@@ -79,7 +79,7 @@ class ColorSchemePreferenceTest extends TestCase
         $response = $this->actingAs($this->adminUser)->get(route('appshell.preferences.index'));
 
         $response->assertStatus(200);
-        $response->assertSee('<html lang="en" data-trident-scheme="trident">', false);
+        $response->assertSee('<html lang="en" data-trident-scheme="zinc">', false);
     }
 
     #[Test]
@@ -87,12 +87,12 @@ class ColorSchemePreferenceTest extends TestCase
     {
         require_once __DIR__ . '/../Dummies/encore.php';
         ThemeComposer::enforceTheme(new TridentTheme());
-        Preferences::set(ColorSchemePreference::KEY, 'classic', $this->adminUser);
+        Preferences::set(ColorSchemePreference::KEY, 'slate-blue', $this->adminUser);
 
         $response = $this->actingAs($this->adminUser)->get(route('appshell.preferences.index'));
 
         $response->assertStatus(200);
-        $response->assertSee('<html lang="en" data-trident-scheme="classic">', false);
+        $response->assertSee('<html lang="en" data-trident-scheme="slate-blue">', false);
     }
 
     #[Test]
@@ -109,7 +109,7 @@ class ColorSchemePreferenceTest extends TestCase
             ->assertDontSee('src="/logo-white.svg"', false)
             ->assertSee('data-logo="/logo-white.svg"', false);
 
-        Preferences::set(ColorSchemePreference::KEY, 'classic', $this->adminUser);
+        Preferences::set(ColorSchemePreference::KEY, 'slate-blue', $this->adminUser);
         $this->actingAs($this->adminUser)->get(route('appshell.preferences.index'))
             ->assertSee('src="/logo-white.svg"', false)
             ->assertDontSee('src="/logo-blue.svg"', false);
@@ -134,7 +134,7 @@ class ColorSchemePreferenceTest extends TestCase
         $this->app->instance('appshell.theme', new TwoToneTheme());
 
         $this->actingAs($this->adminUser)
-            ->putJson(route('appshell.preferences.color_scheme'), ['color_scheme' => 'classic'])
+            ->putJson(route('appshell.preferences.color_scheme'), ['color_scheme' => 'slate-blue'])
             ->assertUnprocessable()
             ->assertJsonValidationErrors('color_scheme');
 
@@ -144,7 +144,7 @@ class ColorSchemePreferenceTest extends TestCase
     #[Test]
     public function guests_cannot_save_the_color_scheme(): void
     {
-        $this->putJson(route('appshell.preferences.color_scheme'), ['color_scheme' => 'classic'])
+        $this->putJson(route('appshell.preferences.color_scheme'), ['color_scheme' => 'slate-blue'])
             ->assertUnauthorized();
     }
 
@@ -153,14 +153,14 @@ class ColorSchemePreferenceTest extends TestCase
     {
         require_once __DIR__ . '/../Dummies/encore.php';
         ThemeComposer::enforceTheme(new TridentTheme());
-        Preferences::set(ColorSchemePreference::KEY, 'classic', $this->adminUser);
+        Preferences::set(ColorSchemePreference::KEY, 'slate-blue', $this->adminUser);
 
         $response = $this->actingAs($this->adminUser)->get(route('appshell.preferences.index'));
 
         $response->assertStatus(200);
         $response->assertSee(sprintf('data-trident-color-scheme-picker="%s"', route('appshell.preferences.color_scheme')), false);
-        $response->assertSee('title="Trident" aria-label="Trident"' . "\n" . '                aria-pressed="false"', false);
-        $response->assertSee('title="Classic" aria-label="Classic"' . "\n" . '                aria-pressed="true"', false);
+        $response->assertSee('title="Zinc" aria-label="Zinc"' . "\n" . '                aria-pressed="false"', false);
+        $response->assertSee('title="Slate blue" aria-label="Slate blue"' . "\n" . '                aria-pressed="true"', false);
         $response->assertSee('data-bs-auto-close="outside"', false);
     }
 
@@ -187,9 +187,9 @@ class ColorSchemePreferenceTest extends TestCase
 
         $response->assertStatus(200);
         $response->assertSee('data-trident-color-scheme-select', false);
-        $response->assertSee(sprintf('<input type="hidden" name="preferences[%s]" value="trident">', ColorSchemePreference::KEY), false);
-        $response->assertSee('data-trident-color-scheme-option="trident"' . "\n" . '                            aria-selected="true"', false);
-        $response->assertSee('data-trident-color-scheme-option="classic"' . "\n" . '                            aria-selected="false"', false);
+        $response->assertSee(sprintf('<input type="hidden" name="preferences[%s]" value="zinc">', ColorSchemePreference::KEY), false);
+        $response->assertSee('data-trident-color-scheme-option="zinc"' . "\n" . '                            aria-selected="true"', false);
+        $response->assertSee('data-trident-color-scheme-option="slate-blue"' . "\n" . '                            aria-selected="false"', false);
         $response->assertSee('--tr-swatch-from: #0e1c2c; --tr-swatch-to: #29c79c', false);
     }
 

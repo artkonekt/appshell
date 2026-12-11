@@ -35,7 +35,7 @@ the layouts, components and widgets stay the same.
 
 | Theme    | Color Schemes                                                                         |
 |:---------|:--------------------------------------------------------------------------------------|
-| Trident  | `trident` (Trident, the default), `classic` (Classic: the colors of the AppShell 4 theme) |
+| Trident  | `zinc` (Zinc, the default), `slate-blue` (Slate blue: the colors of the AppShell 4 theme) |
 | AppShell | `appshell`                                                                            |
 
 The color scheme is a per-user preference (`appshell.ui.color_scheme`). Users can pick theirs on
@@ -55,7 +55,7 @@ dot split diagonally. It defaults to the light (or, with a dark chrome, the dark
 and can be set with the `swatch` argument:
 
 ```php
-new ColorScheme('classic', 'Classic', [/* ... */], darkChrome: true, swatch: ['#0E1C2C', '#29C79C']);
+new ColorScheme('slate-blue', 'Slate blue', [/* ... */], darkChrome: true, swatch: ['#0E1C2C', '#29C79C']);
 
 $colorScheme->swatch(); // ['#0e1c2c', '#29c79c']
 ```
@@ -80,7 +80,7 @@ class AppServiceProvider extends ServiceProvider
 {
     public function boot(): void
     {
-        TridentTheme::setDefaultColorScheme('classic');
+        TridentTheme::setDefaultColorScheme('slate-blue');
     }
 }
 ```
@@ -92,7 +92,7 @@ the first time the default is needed. Passing `null` restores the first color sc
 ### Logos On Dark Backgrounds
 
 Some color schemes have a dark chrome: a dark apps bar, menu and background for the public pages
-(eg. Trident's Classic color scheme). These color schemes use the
+(eg. Trident's Slate blue color scheme). These color schemes use the
 `logo_uri_on_dark` logo, when it is set; the others use `logo_uri`.
 See [Logo](configuration.md#logo) in the configuration.
 
@@ -100,8 +100,8 @@ See [Logo](configuration.md#logo) in the configuration.
 
 ```php
 $colorScheme = theme()->colorScheme(); // the current user's color scheme
-$colorScheme->id(); // eg. 'classic'
-$colorScheme->name(); // eg. 'Classic'
+$colorScheme->id(); // eg. 'slate-blue'
+$colorScheme->name(); // eg. 'Slate blue'
 $colorScheme->hasDarkChrome(); // true
 $colorScheme->swatch(); // ['#0e1c2c', '#29c79c']
 $colorScheme->themeColorToHex(ThemeColor::PRIMARY); // '#385170'
@@ -117,7 +117,7 @@ use the current color scheme, so a `theme_color('primary')` in a view follows th
 regardless of the user's preference. The theme itself isn't changed:
 
 ```php
-theme()->withColorScheme('classic')->themeColorToHex('primary'); // '#385170'
+theme()->withColorScheme('slate-blue')->themeColorToHex('primary'); // '#385170'
 ```
 
 To preview the color schemes, open the theme tester (only available in the `local` environment)
@@ -166,7 +166,7 @@ To use the variables and the functions in a stylesheet of your app, import them 
 
 > The `@vendor` alias points to the `vendor/` folder of the app; set it up in your build tool.
 
-The palette of the default color scheme (`$navy-deep`, `$amethyst`, etc.) is in `schemes/_trident.sass`.
+The palette of the default color scheme (`$navy-deep`, `$amethyst`, etc.) is in `schemes/_zinc.sass`.
 Its colors don't change with the color scheme, so only use them for colors that shouldn't change
 either.
 
@@ -228,15 +228,15 @@ makes it the default.
 ### 2. The CSS
 
 The color scheme must give a value to every token. The easiest is to start from an existing color
-scheme (`$color-scheme-trident` or `$color-scheme-classic`) and change the tokens you need.
+scheme (`$color-scheme-zinc` or `$color-scheme-slate-blue`) and change the tokens you need.
 Put it in a Sass file that is built along with the Trident stylesheet:
 
 ```sass
 @use "sass:map"
 @import "@vendor/konekt/appshell/src/resources/themes/trident/sass/color-schemes"
-@import "@vendor/konekt/appshell/src/resources/themes/trident/sass/schemes/classic"
+@import "@vendor/konekt/appshell/src/resources/themes/trident/sass/schemes/slate-blue"
 
-$color-scheme-forest: map.merge($color-scheme-classic, (
+$color-scheme-forest: map.merge($color-scheme-slate-blue, (
   primary: #1F4D3A,
   link: #1F4D3A,
   frame-bg: #17332A,

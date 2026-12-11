@@ -31,7 +31,7 @@ trait IsGenericTheme
     private static ?string $defaultColorSchemeId = null;
 
     /**
-     * Sets the theme's default color scheme, eg. in a service provider: TridentTheme::setDefaultColorScheme('classic').
+     * Sets the theme's default color scheme, eg. in a service provider: TridentTheme::setDefaultColorScheme('slate-blue').
      * The default is the first color scheme of the theme, unless it's set; null restores that.
      */
     public static function setDefaultColorScheme(?string $id): void

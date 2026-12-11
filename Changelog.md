@@ -41,12 +41,12 @@
 - Changed the customer list to use the async loader (with the Trident theme, filtering doesn't reload the entire page)
 - Added the `topbar-tools` stack to the Trident theme for pushing app-specific buttons to the top right
 - BC: The Trident theme takes its colors from color scheme tokens (`--tr-*` CSS custom properties); its Sass color variables (`$color-primary`, etc.) can no longer be passed to Sass color functions, use `tr-alpha()` and `tr-mix()` instead
-- Added color schemes: each theme has one or more (the first one is the default, unless set by eg. `TridentTheme::setDefaultColorScheme('classic')`), and users can pick one in their preferences (`appshell.ui.color_scheme`, shown when the theme has more than one)
+- Added color schemes: each theme has one or more (the first one is the default, unless set by eg. `TridentTheme::setDefaultColorScheme('slate-blue')`), and users can pick one in their preferences (`appshell.ui.color_scheme`, shown when the theme has more than one)
 - BC: Added the `colorSchemes()`, `defaultColorScheme()`, `colorScheme()` and `withColorScheme()` methods to the `Theme` interface; `themeColorToHex()` and `hexToThemeColor()` use the current color scheme
 - BC: Themes using the `IsGenericTheme` trait define their colors with the `defineColorSchemes()` method, instead of the `$themeColors` property
 - Added the `data-trident-scheme` attribute to the `<html>` element of the Trident layouts, with the current color scheme's id
 - Added the color schemes to the theme tester (`?scheme=<id>` to preview one)
-- Added the Classic color scheme to the Trident theme: the colors of the AppShell 4 theme (navy apps bar and menu, slate blue primary, green accents)
+- Added the Slate blue color scheme to the Trident theme: the colors of the AppShell 4 theme (navy apps bar and menu, slate blue primary, green accents)
 - Added color scheme tokens for the active menu link and the selected app of the Trident theme (they have no visual effect in the default color scheme)
 - Added the dark chrome flag to the color schemes (`ColorScheme::hasDarkChrome()`): the apps bar, the menu and the public pages' background are dark
 - Added the `appshell.ui.logo_uri_on_dark` setting (config: `ui.logo_uri_on_dark`), the logo used by the color schemes with dark chrome; `UiConfig::logoUriFor($colorScheme)` returns the logo for a color scheme

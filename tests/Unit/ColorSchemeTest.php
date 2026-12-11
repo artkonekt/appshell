@@ -66,8 +66,8 @@ class ColorSchemeTest extends TestCase
     {
         $colorSchemes = (new TridentTheme())->colorSchemes();
 
-        $this->assertEquals(['#e8e8e4', '#041727'], $colorSchemes['trident']->swatch());
-        $this->assertEquals(['#0e1c2c', '#29c79c'], $colorSchemes['classic']->swatch());
+        $this->assertEquals(['#e8e8e4', '#041727'], $colorSchemes['zinc']->swatch());
+        $this->assertEquals(['#0e1c2c', '#29c79c'], $colorSchemes['slate-blue']->swatch());
     }
 
     #[Test]
@@ -75,19 +75,19 @@ class ColorSchemeTest extends TestCase
     {
         $this->assertEquals(['appshell'], array_keys((new AppShellTheme())->colorSchemes()));
         $this->assertEquals('appshell', (new AppShellTheme())->defaultColorScheme()->id());
-        $this->assertEquals(['trident', 'classic'], array_keys((new TridentTheme())->colorSchemes()));
-        $this->assertEquals('trident', (new TridentTheme())->defaultColorScheme()->id());
+        $this->assertEquals(['zinc', 'slate-blue'], array_keys((new TridentTheme())->colorSchemes()));
+        $this->assertEquals('zinc', (new TridentTheme())->defaultColorScheme()->id());
     }
 
     #[Test]
-    public function the_trident_themes_classic_color_scheme_has_the_appshell_4_colors(): void
+    public function the_trident_themes_slate_blue_color_scheme_has_the_appshell_4_colors(): void
     {
-        $classic = (new TridentTheme())->withColorScheme('classic');
+        $slateBlue = (new TridentTheme())->withColorScheme('slate-blue');
 
-        $this->assertEquals('Classic', $classic->colorScheme()->name());
-        $this->assertEquals('#385170', $classic->themeColorToHex(ThemeColor::PRIMARY));
-        $this->assertEquals('#29c79c', $classic->themeColorToHex(ThemeColor::SUCCESS));
-        $this->assertEquals(ThemeColor::DANGER, $classic->hexToThemeColor('#F2504A'));
+        $this->assertEquals('Slate blue', $slateBlue->colorScheme()->name());
+        $this->assertEquals('#385170', $slateBlue->themeColorToHex(ThemeColor::PRIMARY));
+        $this->assertEquals('#29c79c', $slateBlue->themeColorToHex(ThemeColor::SUCCESS));
+        $this->assertEquals(ThemeColor::DANGER, $slateBlue->hexToThemeColor('#F2504A'));
     }
 
     #[Test]
@@ -120,7 +120,7 @@ class ColorSchemeTest extends TestCase
 
     public static function tridentColorSchemes(): array
     {
-        return ['trident' => ['trident'], 'classic' => ['classic']];
+        return ['zinc' => ['zinc'], 'slate-blue' => ['slate-blue']];
     }
 
     #[Test]
@@ -158,7 +158,7 @@ class ColorSchemeTest extends TestCase
         $this->assertEquals('night', (new TwoToneTheme())->defaultColorScheme()->id());
         $this->assertEquals('night', (new TwoToneTheme())->colorScheme()->id());
         $this->assertEquals('night', (new ColorSchemePreference())->default());
-        $this->assertEquals('trident', (new TridentTheme())->defaultColorScheme()->id());
+        $this->assertEquals('zinc', (new TridentTheme())->defaultColorScheme()->id());
 
         TwoToneTheme::setDefaultColorScheme(null);
         $this->assertEquals('day', (new TwoToneTheme())->defaultColorScheme()->id());
@@ -224,7 +224,7 @@ class ColorSchemeTest extends TestCase
         $this->actingAs($this->adminUser);
 
         $this->assertEquals('day', (new TwoToneTheme())->colorScheme()->id());
-        $this->assertEquals('trident', (new TridentTheme())->colorScheme()->id());
+        $this->assertEquals('zinc', (new TridentTheme())->colorScheme()->id());
     }
 
     #[Test]

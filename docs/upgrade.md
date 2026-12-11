@@ -66,7 +66,7 @@ If your app has Sass files built on top of them:
   - `color.change($color-info, $alpha: .1)` or `rgba($color-info, .1)` → `tr-alpha($color-info, .1)`
   - `color.mix($color-info, $white, 10%)` → `tr-mix($color-info, $color-surface, 10%)`
   - `color.adjust($color-success, $lightness: -20%)` → `var(--tr-success-strong)` (it's 18% darker)
-- The palette variables (`$navy-deep`, `$amethyst`, `$purple-touch`, etc.) moved to `schemes/_trident.sass`.
+- The palette variables (`$navy-deep`, `$amethyst`, `$purple-touch`, etc.) moved to `schemes/_zinc.sass`.
   They have fixed values: to follow the color scheme, use the `$color-*` variables instead,
   eg. `$color-success` instead of `$amethyst`.
 
