@@ -51,6 +51,10 @@
 - Added the dark chrome flag to the color schemes (`ColorScheme::hasDarkChrome()`): the apps bar, the menu and the public pages' background are dark
 - Added the `appshell.ui.logo_uri_on_dark` setting (config: `ui.logo_uri_on_dark`), the logo used by the color schemes with dark chrome; `UiConfig::logoUriFor($colorScheme)` returns the logo for a color scheme
 - Fixed the Trident public layout's brand name color on a dark frame background
+- BC: Added the `swatch()` method to the `ColorScheme` interface: the two colors that represent the color scheme in a picker (defaults to the light/dark and the primary color, can be set via the `swatch` constructor argument)
+- Added the color scheme dots to the Trident account menu: clicking one switches to the color scheme right away and saves it as the user's preference, while the menu stays open
+- Added the `appshell.preferences.color_scheme` route (`PUT preferences/color-scheme`), that saves the color scheme preference alone and responds with JSON
+- Added the color scheme widget to the Trident theme: the preferences page shows the color schemes with their swatches (themes without a `widgets.form.color_scheme` view keep using the select widget)
 
 ## 4.19.0
 ##### 2026-07-28

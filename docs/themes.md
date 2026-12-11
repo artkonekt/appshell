@@ -42,6 +42,28 @@ The color scheme is a per-user preference (`appshell.ui.color_scheme`). Users ca
 their preferences page, under General Settings › Appearance › Color Scheme. The field is only shown
 when the active theme has more than one color scheme.
 
+The Trident theme also shows the color schemes as dots in the account menu (of the apps bar).
+Clicking a dot switches the page to that color scheme right away, and saves it as the user's
+preference in the background (`PUT <appshell prefix>/preferences/color-scheme`, route `appshell.preferences.color_scheme`).
+The menu stays open, so that the color schemes can be tried one after the other.
+The current color scheme's dot has a ring in the success color.
+
+### Swatches
+
+Each color scheme has a swatch: two colors that represent it in the color scheme pickers, shown as a
+dot split diagonally. It defaults to the light (or, with a dark chrome, the dark) and the primary color,
+and can be set with the `swatch` argument:
+
+```php
+new ColorScheme('classic', 'Classic', [/* ... */], darkChrome: true, swatch: ['#0E1C2C', '#29C79C']);
+
+$colorScheme->swatch(); // ['#0e1c2c', '#29c79c']
+```
+
+On the preferences page, a theme can show the color schemes with a dedicated widget:
+if the theme has a `widgets.form.color_scheme` view (like Trident has), it is used instead of the
+plain `select` widget.
+
 Users who haven't picked one, and guests (eg. on the login page), get the theme's default color
 scheme. If the preference holds an id that the theme doesn't have (eg. after switching to another
 theme), the default color scheme is used too.
@@ -81,6 +103,7 @@ $colorScheme = theme()->colorScheme(); // the current user's color scheme
 $colorScheme->id(); // eg. 'classic'
 $colorScheme->name(); // eg. 'Classic'
 $colorScheme->hasDarkChrome(); // true
+$colorScheme->swatch(); // ['#0e1c2c', '#29c79c']
 $colorScheme->themeColorToHex(ThemeColor::PRIMARY); // '#385170'
 
 theme()->colorSchemes(); // all the color schemes of the theme, keyed by their id

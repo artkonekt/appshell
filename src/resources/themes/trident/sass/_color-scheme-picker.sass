@@ -1,0 +1,80 @@
+// Color scheme swatches: a dot with the color scheme's two colors (see ColorScheme::swatch()),
+// the dots of the account menu, and the color scheme select of the preferences page
+
+$color-scheme-swatch-size: 1rem
+$color-scheme-dot-size: 1.25rem
+
+.color-scheme-swatch
+  display: inline-block
+  flex: 0 0 auto
+  width: $color-scheme-swatch-size
+  height: $color-scheme-swatch-size
+  vertical-align: middle
+  border-radius: 50%
+  background: linear-gradient(135deg, var(--tr-swatch-from) 50%, var(--tr-swatch-to) 50%)
+  // Keeps the light halves apart from the light background
+  box-shadow: inset 0 0 0 1px tr-alpha(var(--tr-shadow), .18)
+  transition: box-shadow .15s ease-in-out
+
+// The ring of the selected color scheme: a gap in the menu's color, then the success color
+=color-scheme-ring($color)
+  box-shadow: inset 0 0 0 1px tr-alpha(var(--tr-shadow), .18), 0 0 0 2px $color-surface-tinted, 0 0 0 4px $color
+
+// The dots in the account menu
+.color-scheme-picker
+  display: flex
+  flex-wrap: wrap
+  align-items: center
+  gap: .625rem
+  padding: .375rem 1rem
+
+.color-scheme-picker-dot
+  display: inline-flex
+  padding: 0
+  line-height: 0
+  background: none
+  border: 0
+  border-radius: 50%
+  cursor: pointer
+
+  > .color-scheme-swatch
+    width: $color-scheme-dot-size
+    height: $color-scheme-dot-size
+
+  &:hover > .color-scheme-swatch
+    +color-scheme-ring($color-secondary-dimmed)
+
+  &:focus
+    outline: 0
+
+  &:focus-visible > .color-scheme-swatch
+    +color-scheme-ring($color-secondary-text)
+
+  &[aria-pressed="true"] > .color-scheme-swatch
+    +color-scheme-ring($color-success)
+
+// The select on the preferences page
+.color-scheme-select
+  .color-scheme-select-toggle
+    text-align: left
+    cursor: pointer
+
+  [data-trident-color-scheme-selected]
+    display: inline-flex
+    align-items: center
+    gap: .5rem
+
+  .dropdown-menu
+    min-width: 100%
+
+  .dropdown-item
+    display: flex
+    align-items: center
+    gap: .625rem
+    line-height: 1.25
+
+    &[aria-selected="true"]
+      color: $color-text
+
+      > .color-scheme-swatch
+        +color-scheme-ring($color-success)

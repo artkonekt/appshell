@@ -86,10 +86,12 @@ class PreferencesProvider extends ServiceProvider
 
         // There's nothing to pick from if the theme has a single color scheme
         if (count(theme()->colorSchemes()) > 1) {
+            // Themes can have a dedicated color scheme widget (eg. Trident's shows the swatches), others get a plain select
+            $widget = view()->exists(theme_widget('form.color_scheme')) ? 'color_scheme' : 'select';
             $ui->addChildNode('general', 'appearance', __('Appearance'))
                ->addPreferenceItem(
                    'appearance',
-                   ['select', ['label' => __('Color Scheme')]],
+                   [$widget, ['label' => __('Color Scheme')]],
                    ColorSchemePreference::KEY
                );
         }

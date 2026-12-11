@@ -38,6 +38,39 @@ class ColorSchemeTest extends TestCase
     }
 
     #[Test]
+    public function the_swatch_defaults_to_the_light_and_the_primary_color(): void
+    {
+        $colorScheme = new ColorScheme('x', 'X', [ThemeColor::LIGHT => '#EEEEEE', ThemeColor::DARK => '#111111', ThemeColor::PRIMARY => '#0000FF']);
+
+        $this->assertEquals(['#eeeeee', '#0000ff'], $colorScheme->swatch());
+    }
+
+    #[Test]
+    public function the_swatch_defaults_to_the_dark_and_the_primary_color_if_the_chrome_is_dark(): void
+    {
+        $colorScheme = new ColorScheme('x', 'X', [ThemeColor::LIGHT => '#EEEEEE', ThemeColor::DARK => '#111111', ThemeColor::PRIMARY => '#0000FF'], darkChrome: true);
+
+        $this->assertEquals(['#111111', '#0000ff'], $colorScheme->swatch());
+    }
+
+    #[Test]
+    public function the_swatch_can_be_explicitly_set(): void
+    {
+        $colorScheme = new ColorScheme('x', 'X', [ThemeColor::PRIMARY => '#0000FF'], swatch: ['#ABCDEF', '#123456']);
+
+        $this->assertEquals(['#abcdef', '#123456'], $colorScheme->swatch());
+    }
+
+    #[Test]
+    public function the_trident_color_schemes_have_swatches(): void
+    {
+        $colorSchemes = (new TridentTheme())->colorSchemes();
+
+        $this->assertEquals(['#e8e8e4', '#041727'], $colorSchemes['trident']->swatch());
+        $this->assertEquals(['#0e1c2c', '#29c79c'], $colorSchemes['classic']->swatch());
+    }
+
+    #[Test]
     public function the_builtin_themes_have_a_default_color_scheme(): void
     {
         $this->assertEquals(['appshell'], array_keys((new AppShellTheme())->colorSchemes()));

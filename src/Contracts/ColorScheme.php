@@ -27,6 +27,13 @@ interface ColorScheme
     /** Whether the color scheme's chrome (eg. the sidebar, the apps bar) is dark, so that it needs a logo made for dark backgrounds */
     public function hasDarkChrome(): bool;
 
+    /**
+     * The two hex colors that represent the color scheme in a color scheme picker (eg. its chrome and its accent color)
+     *
+     * @return array{0: string, 1: string}
+     */
+    public function swatch(): array;
+
     /** Returns the hex value of a theme color (see the ThemeColor enum) in this color scheme */
     public function themeColorToHex(?string $themeColorName): string;
 
