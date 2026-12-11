@@ -53,7 +53,8 @@ To disable the feature add this to the module config:
 When you run `php artisan make:auth` in your application, Laravel will generate login, register and
 password reset views in the `resources/views/auth/` folder.
 
-These views have a plain Bootstrap4 look. AppShell provides the very same forms with AppShell look&feel.
+These views have a plain Bootstrap look. AppShell provides the very same forms with AppShell look&feel,
+that work with both the default and the Trident theme.
 
 To get these views in your app, use this command:
 
@@ -62,6 +63,38 @@ php artisan vendor:publish --provider='Konekt\AppShell\Providers\ModuleServicePr
 ```
 
 > The command will not overwrite existing files, unless you pass the *--force* flag to it.
+
+The published views use the route names from the `konekt.app_shell.ui.routes` configuration
+(`login`, `register`, `password.request` and `password.email`).
+
+### Auth Components
+
+The auth views, as well as the public invitation pages of AppShell, are built from two components,
+that you can use for further public (guest) pages of your app as well:
+
+- `<x-appshell::auth-panel>`: the box of the page with a `title` and an optional `subtitle`,
+- `<x-appshell::auth-field>`: a labelled input with its validation error. It takes the `name`, `label`,
+  `type` (default: `text`) and `id` (default: the name) attributes, the rest of the attributes
+  (`value`, `required`, `autocomplete`, etc.) are passed to the input. The optional `aside` slot gets
+  placed next to the label.
+
+```blade
+<x-appshell::auth-panel :title="__('Forgot your password?')">
+    <form method="POST" action="{{ route('password.email') }}" class="auth-form">
+        @csrf
+        <x-appshell::auth-field name="email" type="email" :label="__('Email')" :value="old('email')" required />
+
+        <button type="submit" class="btn btn-primary auth-submit">{{ __('Send password reset link') }}</button>
+    </form>
+
+    <p class="auth-footer">
+        <a href="{{ route('login') }}" class="auth-link">{{ __('Back to login') }}</a>
+    </p>
+</x-appshell::auth-panel>
+```
+
+Both themes have their own version of these components and style the `auth-form`, `auth-submit`,
+`auth-remember`, `auth-alert`, `auth-footer` and `auth-link` classes.
 
 ---
 

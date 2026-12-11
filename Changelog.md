@@ -27,6 +27,7 @@
 - Redesigned the public invitation pages with the auth components, so that they look right in the Trident theme as well
 - Fixed the script of the invitation page (that removes the autocompletion trap) not being rendered in the Trident theme
 - Added the `footer-scripts` stack to the public layout of the default theme
+- Redesigned the publishable auth views (login, register, password request and reset) with the auth components, so that they look right in the Trident theme as well
 - Fixed the `text_if_empty` modifier throwing a TypeError on non-string (eg. numeric) values
 - Added the Section component (a borderless card alternative) and the page rail, stat strip, segmented control, item list, accent item and date tile styles to the Trident theme
 - Added the Placeholder component and the Bootstrap 5.3 compatible placeholder (loading skeleton) styles to the Trident theme

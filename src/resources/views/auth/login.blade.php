@@ -3,71 +3,29 @@
 @section('title'){{ __('Login') }}@stop
 
 @section('content')
-    <div class="col-md-8 col-lg-6">
-        <x-appshell::card tag="form" method="POST" :action="route($appshell->routes['login'])">
+    <x-appshell::auth-panel :title="__('Welcome to :appname', ['appname' => $appshell->name])"
+                            :subtitle="__('Log in with your email and password')">
+
+        <form method="POST" action="{{ route($appshell->routes['login']) }}" class="auth-form">
             @csrf
 
-            <h2 class="text-center">{{ __('Login') }}</h2>
-            <hr>
-            <div class="mb-3">
-                <x-appshell::floating-label :label="__('E-mail')" :is-invalid="$errors->has('email')">
-                    <input id="email" type="email"
-                           class="form-control{{ $errors->has('email') ? ' is-invalid' : '' }}"
-                           name="email" value="{{ old('email') }}"
-                           placeholder="{{ __('E-Mail Address') }}" required autofocus />
-                </x-appshell::floating-label>
+            <x-appshell::auth-field name="email" type="email" :label="__('Email')" :value="old('email')"
+                                    placeholder="m@example.com" autocomplete="username" required autofocus />
 
-                @if ($errors->has('email'))
-                    <span class="invalid-feedback">
-                    <strong>{{ $errors->first('email') }}</strong>
-                </span>
-                @endif
+            <x-appshell::auth-field name="password" type="password" :label="__('Password')"
+                                    autocomplete="current-password" required>
+                <x-slot:aside>
+                    <a href="{{ route($appshell->routes['password.request']) }}" class="auth-link">{{ __('Forgot your password?') }}</a>
+                </x-slot:aside>
+            </x-appshell::auth-field>
 
-            </div>
+            <label class="auth-remember">
+                <input type="checkbox" name="remember" value="1" {{ old('remember') ? 'checked' : '' }}>
+                {{ __('Remember me') }}
+            </label>
 
-            <div class="mb-3">
+            <button type="submit" class="btn btn-primary auth-submit">{{ __('Login') }}</button>
+        </form>
 
-                <x-appshell::floating-label :label="__('Password')" :is-invalid="$errors->has('password')">
-                    <input id="password" type="password"
-                           class="form-control{{ $errors->has('password') ? ' is-invalid' : '' }}"
-                           name="password"
-                           placeholder="{{ __('Password') }}" required />
-                </x-appshell::floating-label>
-
-                @if ($errors->has('password'))
-                    <span class="invalid-feedback">
-                    <strong>{{ $errors->first('password') }}</strong>
-                </span>
-                @endif
-
-            </div>
-
-            <div class="mb-2">
-                <div class="form-check">
-                    <input class="form-check-input" type="checkbox" name="remember" {{ old('remember') ? 'checked' : '' }} value="1" id="chk_remember_me">
-                    <label class="form-check-label" for="chk_remember_me">
-                        {{ __('Remember Me') }}
-                    </label>
-                </div>
-            </div>
-
-            <x-slot:footer>
-                <div class="d-grid">
-                    <x-appshell::button variant="primary">
-                        {{ __('Login') }}
-                    </x-appshell::button>
-                </div>
-
-                <hr>
-
-                <div class="text-end">
-                    <a href="{{ route($appshell->routes['password.request']) }}">
-                        {{ __('Forgot Your Password?') }}
-                    </a>
-                </div>
-            </x-slot:footer>
-
-        </x-appshell::card>
-
-    </div>
+    </x-appshell::auth-panel>
 @endsection
