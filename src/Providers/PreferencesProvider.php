@@ -29,6 +29,8 @@ class PreferencesProvider extends ServiceProvider
 
     private bool $preferencesTreeIsBuilt = false;
 
+    private ?TreeBuilder $appearanceNodeIsBuiltOn = null;
+
     public function register()
     {
         parent::register();
@@ -41,7 +43,10 @@ class PreferencesProvider extends ServiceProvider
         });
 
         $this->app->bind('appshell.preferences_tree', function ($app) {
-            return $app['appshell.preferences_tree_builder']->getTree();
+            $builder = $app['appshell.preferences_tree_builder'];
+            $this->buildAppearanceNode($builder);
+
+            return $builder->getTree();
         });
     }
 
@@ -84,6 +89,21 @@ class PreferencesProvider extends ServiceProvider
                TimeFormatPreference::KEY
            );
 
+        $this->preferencesTreeIsBuilt = true;
+    }
+
+    /**
+     * The appearance node depends on the active theme, which comes from the settings (ie. the database).
+     * Apps resolve the tree builder at boot time to add their own nodes, and booting must not
+     * hit the database or the cache, therefore this node is only added when the tree gets used.
+     */
+    protected function buildAppearanceNode(TreeBuilder $ui): void
+    {
+        if ($this->appearanceNodeIsBuiltOn === $ui) {
+            return;
+        }
+        $this->appearanceNodeIsBuiltOn = $ui;
+
         // There's nothing to pick from if the theme has a single color scheme
         if (count(theme()->colorSchemes()) > 1) {
             // Themes can have a dedicated color scheme widget (eg. Trident's shows the swatches), others get a plain select
@@ -95,7 +115,5 @@ class PreferencesProvider extends ServiceProvider
                    ColorSchemePreference::KEY
                );
         }
-
-        $this->preferencesTreeIsBuilt = true;
     }
 }
