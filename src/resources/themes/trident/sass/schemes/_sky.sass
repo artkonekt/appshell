@@ -1,0 +1,88 @@
+// The Sky color scheme: Radix Colors v3 (light) slate neutrals with the Tailwind sky accent
+// The steps of the scales are in the variable names, eg. $sky-slate-6 is Radix slate step 6, $sky-sky-700 is Tailwind sky-700.
+$sky-slate-1: #fcfcfd
+$sky-slate-2: #f9f9fb
+$sky-slate-3: #f0f0f3
+$sky-slate-4: #e8e8ec
+$sky-slate-6: #d9d9e0
+$sky-slate-7: #cdced6
+$sky-slate-9: #8b8d98
+$sky-slate-11: #60646c
+$sky-slate-12: #1c2024
+$sky-sky-100: #f0f9ff
+$sky-sky-700: #0369a1
+$sky-sky-800: #075985
+$sky-green-9: #30a46c
+$sky-green-11: #218358
+$sky-red-11: #ce2c31
+$sky-amber-9: #ffc53d
+$sky-amber-11: #ab6400
+$sky-amber-12: #4f3422
+$sky-cyan-9: #00a2c7
+$sky-cyan-11: #107d98
+$sky-white: #ffffff
+
+$color-scheme-sky: (
+  // Sky 700: white text on sky 600 wouldn't reach the 4.5:1 contrast ratio
+  primary: $sky-sky-700,
+  secondary: $sky-slate-9,
+  secondary-text: $sky-slate-11,
+  info: $sky-cyan-9,
+  success: $sky-green-9,
+  warning: $sky-amber-9,
+  // Red 11: neither white nor dark text reaches the 4.5:1 contrast ratio on red 9
+  danger: $sky-red-11,
+  light: $sky-slate-3,
+  light-text: $sky-slate-6,
+  dark: $sky-slate-12,
+
+  // White text on the slate, cyan and green fills wouldn't reach the 4.5:1 contrast ratio, and amber is too light for it
+  on-primary: $sky-white,
+  on-secondary: $sky-slate-12,
+  on-info: $sky-slate-12,
+  on-success: $sky-slate-12,
+  on-warning: $sky-amber-12,
+  on-danger: $sky-white,
+  on-dark: $sky-white,
+
+  // The text colors on light backgrounds: step 11 of the Radix scales and sky 800, instead of the computed ones
+  primary-strong: $sky-sky-800,
+  secondary-text-strong: $sky-slate-12,
+  info-strong: $sky-cyan-11,
+  success-strong: $sky-green-11,
+  warning-strong: $sky-amber-11,
+  danger-strong: $sky-red-11,
+
+  text: $sky-slate-12,
+  text-lighter: $sky-slate-11,
+  muted-text: $sky-slate-9,
+  link: $sky-sky-800,
+  border: $sky-slate-6,
+  surface: $sky-white,
+  surface-tinted: $sky-slate-1,
+  shadow: $sky-slate-12,
+
+  // The menu column is on slate 2, the work area on white, with a slate 6 border between them
+  frame-bg: $sky-slate-2,
+  frame-fg: $sky-slate-12,
+  frame-tool: $sky-slate-11,
+  frame-tool-hover: $sky-slate-12,
+  frame-tool-hover-bg: $sky-slate-3,
+  menu-link: $sky-slate-11,
+  menu-link-hover-bg: $sky-slate-3,
+  menu-link-active: $sky-sky-800,
+  menu-link-active-bg: $sky-sky-100,
+  menu-link-active-indicator: transparent,
+  workarea-border: $sky-slate-6,
+  drawer-backdrop: $sky-slate-12,
+
+  appbar-bg: $sky-slate-3,
+  appbar-fg: $sky-slate-11,
+  appbar-fg-hover: $sky-sky-800,
+  appbar-fg-muted: $sky-slate-9,
+  appbar-selected-fg: $sky-sky-800,
+  appbar-selected-bg: $sky-slate-4,
+  appbar-selected-indicator: transparent,
+  appbar-separator: $sky-slate-6,
+  appbar-ring: $sky-slate-7,
+)

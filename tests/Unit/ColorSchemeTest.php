@@ -68,6 +68,7 @@ class ColorSchemeTest extends TestCase
 
         $this->assertEquals(['#e8e8e4', '#041727'], $colorSchemes['zinc']->swatch());
         $this->assertEquals(['#0e1c2c', '#29c79c'], $colorSchemes['slate-blue']->swatch());
+        $this->assertEquals(['#f0f0f3', '#0369a1'], $colorSchemes['sky']->swatch());
     }
 
     #[Test]
@@ -75,7 +76,7 @@ class ColorSchemeTest extends TestCase
     {
         $this->assertEquals(['appshell'], array_keys((new AppShellTheme())->colorSchemes()));
         $this->assertEquals('appshell', (new AppShellTheme())->defaultColorScheme()->id());
-        $this->assertEquals(['zinc', 'slate-blue'], array_keys((new TridentTheme())->colorSchemes()));
+        $this->assertEquals(['zinc', 'slate-blue', 'sky'], array_keys((new TridentTheme())->colorSchemes()));
         $this->assertEquals('zinc', (new TridentTheme())->defaultColorScheme()->id());
     }
 
@@ -88,6 +89,18 @@ class ColorSchemeTest extends TestCase
         $this->assertEquals('#385170', $slateBlue->themeColorToHex(ThemeColor::PRIMARY));
         $this->assertEquals('#29c79c', $slateBlue->themeColorToHex(ThemeColor::SUCCESS));
         $this->assertEquals(ThemeColor::DANGER, $slateBlue->hexToThemeColor('#F2504A'));
+    }
+
+    #[Test]
+    public function the_trident_themes_sky_color_scheme_has_the_sky_accent(): void
+    {
+        $sky = (new TridentTheme())->withColorScheme('sky');
+
+        $this->assertEquals('Sky', $sky->colorScheme()->name());
+        $this->assertFalse($sky->colorScheme()->hasDarkChrome());
+        $this->assertEquals('#0369a1', $sky->themeColorToHex(ThemeColor::PRIMARY));
+        $this->assertEquals('#30a46c', $sky->themeColorToHex(ThemeColor::SUCCESS));
+        $this->assertEquals(ThemeColor::WARNING, $sky->hexToThemeColor('#FFC53D'));
     }
 
     #[Test]
@@ -120,7 +133,7 @@ class ColorSchemeTest extends TestCase
 
     public static function tridentColorSchemes(): array
     {
-        return ['zinc' => ['zinc'], 'slate-blue' => ['slate-blue']];
+        return ['zinc' => ['zinc'], 'slate-blue' => ['slate-blue'], 'sky' => ['sky']];
     }
 
     #[Test]

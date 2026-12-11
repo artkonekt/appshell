@@ -72,6 +72,20 @@ class TridentTheme implements Theme
                 ThemeColor::MUTED => '#ACC0C3',
                 ColorScheme::NONE_COLOR_KEY => '#444444',
             ], darkChrome: true, swatch: ['#0E1C2C', '#29C79C']),
+            // Radix Colors v3 (slate) with the Tailwind sky accent; keep in sync with sass/schemes/_sky.sass
+            new ColorScheme('sky', 'Sky', [
+                ThemeColor::PRIMARY => '#0369A1',
+                ThemeColor::SECONDARY => '#8B8D98',
+                ThemeColor::INFO => '#00A2C7',
+                ThemeColor::SUCCESS => '#30A46C',
+                ThemeColor::WARNING => '#FFC53D',
+                ThemeColor::DANGER => '#CE2C31',
+                ThemeColor::TEXT => '#1C2024',
+                ThemeColor::DARK => '#1C2024',
+                ThemeColor::LIGHT => '#F0F0F3',
+                ThemeColor::MUTED => '#8B8D98',
+                ColorScheme::NONE_COLOR_KEY => '#60646C',
+            ]),
         ];
     }
 }

@@ -24,20 +24,28 @@ $color-scheme-tokens: list.join($color-scheme-tokens, $color-scheme-base-tokens)
 $color-scheme-tokens: list.join($color-scheme-tokens, $color-scheme-frame-tokens)
 $color-scheme-tokens: list.join($color-scheme-tokens, $color-scheme-appbar-tokens)
 
-// Colors whose lightness is shifted: the browser can't do that from a custom property, so they're computed here
+// Colors whose lightness is shifted: the browser can't do that from a custom property, so they're computed here.
+// A color scheme can give them instead, with the `-strong` suffix (eg. `primary-strong`): they're optional
 $color-scheme-strong-tokens: primary secondary-text info success warning danger
+$color-scheme-optional-tokens: ()
+@each $token in $color-scheme-strong-tokens
+  $color-scheme-optional-tokens: list.append($color-scheme-optional-tokens, #{$token}-strong)
 
 =color-scheme($scheme)
   @each $token in $color-scheme-tokens
     @if not map.has-key($scheme, $token)
       @error "The color scheme doesn't define the `#{$token}` color"
   @each $token, $value in $scheme
-    @if not list.index($color-scheme-tokens, $token)
+    @if list.index($color-scheme-tokens, $token)
+      --tr-#{$token}: #{$value}
+    @else if not list.index($color-scheme-optional-tokens, $token)
       @error "`#{$token}` is not a color scheme token"
-    --tr-#{$token}: #{$value}
 
   // Derived colors
   --tr-faint-text: #{color.adjust(map.get($scheme, secondary-text), $lightness: 15%)}
   --tr-rail-bg: #{color.mix(map.get($scheme, light), map.get($scheme, surface), 55%)}
   @each $token in $color-scheme-strong-tokens
-    --tr-#{$token}-strong: #{color.adjust(map.get($scheme, $token), $lightness: -18%)}
+    $strong: map.get($scheme, #{$token}-strong)
+    @if not $strong
+      $strong: color.adjust(map.get($scheme, $token), $lightness: -18%)
+    --tr-#{$token}-strong: #{$strong}

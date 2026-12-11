@@ -33,10 +33,10 @@ In the code, the `theme()` helper returns the active theme.
 A theme has one or more color schemes. Switching the color scheme changes only the colors:
 the layouts, components and widgets stay the same.
 
-| Theme    | Color Schemes                                                                         |
-|:---------|:--------------------------------------------------------------------------------------|
-| Trident  | `zinc` (Zinc, the default), `slate-blue` (Slate blue: the colors of the AppShell 4 theme) |
-| AppShell | `appshell`                                                                            |
+| Theme    | Color Schemes                                                                                                                                           |
+|:---------|:--------------------------------------------------------------------------------------------------------------------------------------------------------|
+| Trident  | `zinc` (Zinc, the default), `slate-blue` (Slate blue: the colors of the AppShell 4 theme), `sky` (Sky: Radix Colors slate with the Tailwind sky accent) |
+| AppShell | `appshell`                                                                                                                                              |
 
 The color scheme is a per-user preference (`appshell.ui.color_scheme`). Users can pick theirs on
 their preferences page, under General Settings › Appearance › Color Scheme. The field is only shown
@@ -252,6 +252,10 @@ $color-scheme-forest: map.merge($color-scheme-slate-blue, (
 
 The `color-scheme` mixin writes the custom properties and the derived colors. It stops the build with
 an error if a token is missing, or if the map has a key that isn't a token.
+
+The `-strong` colors (darker versions of `primary`, `secondary-text`, `info`, `success`, `warning` and `danger`,
+for text on light backgrounds) are computed by default. A color scheme can give them with the optional
+`primary-strong`, `secondary-text-strong`, etc. tokens (eg. the Sky color scheme uses step 11 of the Radix scales and Tailwind sky-800).
 
 ### The Tokens
 

@@ -2,6 +2,7 @@
 @import "color-schemes"
 @import "schemes/zinc"
 @import "schemes/slate-blue"
+@import "schemes/sky"
 @import "variables"
 @import "mixins"
 
@@ -12,6 +13,9 @@
 
 :root[data-trident-scheme="slate-blue"]
   +color-scheme($color-scheme-slate-blue)
+
+:root[data-trident-scheme="sky"]
+  +color-scheme($color-scheme-sky)
 
 @import "typography"
 @import "base"
