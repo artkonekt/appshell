@@ -5,7 +5,7 @@ on:
   push:
     paths:
       - 'src/**.php'
-      - 'test/**.php'
+      - 'tests/**.php'
       - 'composer.json'
 
 jobs:

@@ -18,6 +18,7 @@
     "alpinejs": "^3.15.2"
   },
   "overrides": {
-    "webpackbar": "^7.0.0"
+    "webpackbar": "^7.0.0",
+    "webpack": "~5.106.2"
   }
 }
