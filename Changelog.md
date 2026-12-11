@@ -5,7 +5,7 @@
 
 - Dropped PHP 8.3 support
 - Added PHP 8.6 support
-- Changed the minimum Laravel versions to v12.74 and v13.44.1, respectively
+- Changed the minimum Laravel versions to v12.77 and v13.46, respectively
 - Changed the minimum ACL version to v2.4 (brings a significant performance gain)
 - Changed the minimum Gears version to v1.16 (performance improvements)
 - BC: Added the `setParent()` method to the `Widget` interface
