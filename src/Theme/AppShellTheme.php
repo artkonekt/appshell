@@ -32,17 +32,22 @@ final class AppShellTheme implements Theme
         'print' => 'appshell::layouts.default.print',
     ];
 
-    private array $themeColors = [
-        ThemeColor::PRIMARY => '#385170',
-        ThemeColor::SECONDARY => '#8EA1A4',
-        ThemeColor::INFO => '#4A9DBE',
-        ThemeColor::SUCCESS => '#29C79C',
-        ThemeColor::WARNING => '#E8CC67',
-        ThemeColor::DANGER => '#F2504A',
-        ThemeColor::TEXT => '#303335',
-        ThemeColor::DARK => '#607375',
-        ThemeColor::LIGHT => '#F1F3F3',
-        ThemeColor::MUTED => '#8EA1A4',
-        self::NONE_COLOR_KEY => '#444444',
-    ];
+    protected function defineColorSchemes(): array
+    {
+        return [
+            new ColorScheme('appshell', 'AppShell', [
+                ThemeColor::PRIMARY => '#385170',
+                ThemeColor::SECONDARY => '#8EA1A4',
+                ThemeColor::INFO => '#4A9DBE',
+                ThemeColor::SUCCESS => '#29C79C',
+                ThemeColor::WARNING => '#E8CC67',
+                ThemeColor::DANGER => '#F2504A',
+                ThemeColor::TEXT => '#303335',
+                ThemeColor::DARK => '#607375',
+                ThemeColor::LIGHT => '#F1F3F3',
+                ThemeColor::MUTED => '#8EA1A4',
+                ColorScheme::NONE_COLOR_KEY => '#444444',
+            ], darkChrome: true),
+        ];
+    }
 }

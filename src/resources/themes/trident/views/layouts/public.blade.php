@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<html lang="{{ config('app.locale') }}">
+<html lang="{{ config('app.locale') }}" data-trident-scheme="{{ $theme->colorScheme()->id() }}">
 <head>
     <meta charset="utf-8">
     <meta http-equiv="X-UA-Compatible" content="IE=edge">
@@ -31,7 +31,7 @@
 
     <main id="appshell-public-main">
         <header class="public-brand">
-            <img src="{{ $appshell->logoUri ?: '/img/trident.svg' }}" class="public-brand-logo" alt="{{ $appshell->name }}" />
+            <img src="{{ $appshell->logoUriFor($theme->colorScheme()) ?: '/img/trident.svg' }}" class="public-brand-logo" alt="{{ $appshell->name }}" />
             <h1 class="public-brand-name">{{ $appshell->name }}</h1>
         </header>
 

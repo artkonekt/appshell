@@ -1,5 +1,3 @@
-@use "sass:color"
-
 // Filter set: a search field and/or a segmented control in the card/section header,
 // and the remaining filters as chips on a bar below the header (see the trident filterset widget)
 
@@ -96,8 +94,8 @@
 
   &.active
     border-style: solid
-    border-color: color.change($color-primary, $alpha: .45)
-    background-color: color.change($color-primary, $alpha: .06)
+    border-color: tr-alpha($color-primary, .45)
+    background-color: tr-alpha($color-primary, .06)
     color: $color-text
 
   &[hidden]
@@ -152,7 +150,7 @@
   text-decoration: none
 
   &:hover
-    background-color: color.change($color-primary, $alpha: .1)
+    background-color: tr-alpha($color-primary, .1)
     color: $color-text
     text-decoration: none
 

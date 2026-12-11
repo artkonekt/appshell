@@ -2288,6 +2288,98 @@
         markInitialFilteredListHistoryEntry();
     }
 
+    // ------------------------------------------------------------------------
+    // Color schemes
+    //  - The [data-trident-color-scheme="<id>"] dots of a [data-trident-color-scheme-picker="<url>"] (account menu)
+    //    switch the page to their color scheme right away, and save it as the user's preference by PUTting it to the url.
+    //    The previous color scheme comes back if saving fails.
+    //  - [data-trident-color-scheme-select] is the color scheme field of the preferences page: its
+    //    [data-trident-color-scheme-option="<id>"] items set its hidden input, and what its toggle button shows
+    // ------------------------------------------------------------------------
+    const COLOR_SCHEME_ATTRIBUTE = 'data-trident-scheme';
+    const SELECTOR_COLOR_SCHEME_PICKER = '[data-trident-color-scheme-picker]';
+    const SELECTOR_COLOR_SCHEME_DOT = `${SELECTOR_COLOR_SCHEME_PICKER} [data-trident-color-scheme]`;
+    const SELECTOR_COLOR_SCHEME_SELECT = '[data-trident-color-scheme-select]';
+    const SELECTOR_COLOR_SCHEME_OPTION = `${SELECTOR_COLOR_SCHEME_SELECT} [data-trident-color-scheme-option]`;
+
+    const currentColorScheme = () => document.documentElement.getAttribute(COLOR_SCHEME_ATTRIBUTE);
+
+    const selectColorSchemeOption = (select, id) => {
+        const options = Array.from(select.querySelectorAll('[data-trident-color-scheme-option]'));
+        const option = options.find((item) => item.dataset.tridentColorSchemeOption === id);
+        if (!option) return;
+
+        select.querySelector('input[type="hidden"]').value = id;
+        options.forEach((item) => item.setAttribute('aria-selected', item === option ? 'true' : 'false'));
+        const selected = select.querySelector('[data-trident-color-scheme-selected]');
+        if (selected) selected.innerHTML = option.innerHTML;
+    };
+
+    // Switches the page to a color scheme: its colors, its logo, the selected dot, and the preferences field
+    const showColorScheme = (id) => {
+        document.documentElement.setAttribute(COLOR_SCHEME_ATTRIBUTE, id);
+        document.querySelectorAll(SELECTOR_COLOR_SCHEME_DOT).forEach((dot) => {
+            const isCurrent = dot.dataset.tridentColorScheme === id;
+            dot.setAttribute('aria-pressed', isCurrent ? 'true' : 'false');
+            if (isCurrent && dot.dataset.logo) {
+                document.querySelectorAll('[data-trident-logo]').forEach((logo) => logo.setAttribute('src', dot.dataset.logo));
+            }
+        });
+        document.querySelectorAll(SELECTOR_COLOR_SCHEME_SELECT).forEach((select) => selectColorSchemeOption(select, id));
+    };
+
+    // The saves run one after the other, so that the last picked color scheme is the one that remains saved
+    let colorSchemeSaves = Promise.resolve();
+    let savedColorScheme = null;
+    let pickedColorScheme = null;
+
+    const saveColorScheme = (url, id) => {
+        colorSchemeSaves = colorSchemeSaves
+            .then(() => fetch(url, {
+                method: 'PUT',
+                headers: {
+                    'Content-Type': 'application/json',
+                    Accept: 'application/json',
+                    'X-Requested-With': 'XMLHttpRequest',
+                    'X-CSRF-TOKEN': document.querySelector('meta[name="csrf-token"]')?.getAttribute('content') ?? '',
+                },
+                body: JSON.stringify({ color_scheme: id }),
+            }))
+            .then((response) => {
+                if (!response.ok) {
+                    throw new Error(`The server responded with HTTP ${response.status}`);
+                }
+                savedColorScheme = id;
+            })
+            .catch((error) => {
+                console.error(`Failed to save the "${id}" color scheme`, error);
+                if (pickedColorScheme === id) {
+                    pickedColorScheme = savedColorScheme;
+                    showColorScheme(savedColorScheme);
+                }
+            });
+    };
+
+    document.addEventListener('click', (event) => {
+        // The account dropdown stays open (data-bs-auto-close="outside"), so that the color schemes can be tried one after the other
+        const dot = event.target.closest?.(SELECTOR_COLOR_SCHEME_DOT);
+        if (dot) {
+            const id = dot.dataset.tridentColorScheme;
+            savedColorScheme ??= currentColorScheme();
+            if (id === currentColorScheme()) return;
+
+            pickedColorScheme = id;
+            showColorScheme(id);
+            saveColorScheme(dot.closest(SELECTOR_COLOR_SCHEME_PICKER).dataset.tridentColorSchemePicker, id);
+            return;
+        }
+
+        const option = event.target.closest?.(SELECTOR_COLOR_SCHEME_OPTION);
+        if (option) {
+            selectColorSchemeOption(option.closest(SELECTOR_COLOR_SCHEME_SELECT), option.dataset.tridentColorSchemeOption);
+        }
+    });
+
     // Expose Modal, Dropdown, Toast, Tab & Collapse to global namespace for both standalone usage & Bootstrap compatibility
     if (typeof window !== 'undefined') {
         window.bootstrap = window.bootstrap || {};

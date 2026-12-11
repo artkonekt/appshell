@@ -1,7 +1,5 @@
-@use "sass:color"
-
-=alert-variant($color, $link-color)
-  box-shadow: color.adjust($color, $alpha: 0.04) 0 3px 6px
+=alert-variant($color, $alpha, $link-color)
+  box-shadow: tr-alpha($color, $alpha) 0 3px 6px
   a
     color: $link-color
   .btn-close
@@ -13,32 +11,32 @@
   position: relative
   border-radius: 1rem
   border: 1px solid $color-border
-  background-color: $white-almost
+  background-color: $color-surface-tinted
   padding: 1rem 2rem
   color: $color-text-lighter
-  box-shadow: 0 3px 6px color.adjust($color-border, $alpha: 0.15)
+  box-shadow: 0 3px 6px $color-border
 
 .alert-primary
-  +alert-variant($color-primary-dimmed, $color-primary)
+  +alert-variant($color-primary, 0.39, $color-primary)
 
 .alert-secondary
-  +alert-variant($color-secondary-dimmed, $color-secondary-text)
+  +alert-variant($color-secondary-text, 0.39, $color-secondary-text)
 
 .alert-info
-  +alert-variant($color-info-dimmed, $color-info)
+  +alert-variant($color-info, 0.39, $color-info)
 
 .alert-success
-  +alert-variant($color-success-dimmed, $color-success)
+  +alert-variant($color-success, 0.39, $color-success)
 
 .alert-warning
-  +alert-variant($color-warning-dimmed, $color-warning)
+  +alert-variant($color-warning, 0.39, $color-warning)
 
 .alert-danger
-  +alert-variant($color-danger-dimmed, $color-danger)
+  +alert-variant($color-danger, 0.39, $color-danger)
 
 .alert-light
-  +alert-variant($color-light, $color-light-text)
+  +alert-variant($color-light, 1, $color-light-text)
 
 .alert-dark
-  +alert-variant($color-dark-dimmed, $color-dark)
+  +alert-variant($color-dark, 0.39, $color-dark)
 

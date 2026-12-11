@@ -1,5 +1,3 @@
-@use 'sass:color'
-
 $dropdown-min-width: 10rem !default
 $dropdown-padding-x: 0 !default
 $dropdown-padding-y: .5rem !default
@@ -127,11 +125,11 @@ $caret-spacing: $caret-width * .85 !default
   color: $color-text
   text-align: left // Ensures proper alignment if parent has it changed (e.g., modal footer)
   list-style: none
-  background-color: $white-almost
+  background-color: $color-surface-tinted
   background-clip: padding-box
   border: 1px solid $color-border
   border-radius: $generic-border-radius
-  box-shadow: 0 0 6px color.adjust($color-border, $alpha: 0.05)
+  box-shadow: 0 0 6px $color-border
 
   &[data-bs-popper]
     top: 100%

@@ -14,13 +14,13 @@ $modal-dialog-margin-y-sm-up: 1.75rem !default
 
 $modal-title-line-height: 1
 
-$box-shadow: 0 .5rem 1rem rgba($black, .15) !default
-$box-shadow-sm: 0 .125rem .25rem rgba($black, .075) !default
-$box-shadow-lg: 0 1rem 3rem rgba($black, .175) !default
-$box-shadow-inset: inset 0 1px 2px rgba($black, .075) !default
+$box-shadow: 0 .5rem 1rem tr-alpha($color-shadow, .15) !default
+$box-shadow-sm: 0 .125rem .25rem tr-alpha($color-shadow, .075) !default
+$box-shadow-lg: 0 1rem 3rem tr-alpha($color-shadow, .175) !default
+$box-shadow-inset: inset 0 1px 2px tr-alpha($color-shadow, .075) !default
 
 $modal-content-color: $color-text
-$modal-content-bg: $white
+$modal-content-bg: $color-surface
 $modal-content-border-color: $color-border
 $modal-content-border-width: 1px
 $modal-content-border-radius: $generic-border-radius
@@ -28,7 +28,7 @@ $modal-content-inner-border-radius: calc($modal-content-border-radius - $modal-c
 $modal-content-box-shadow-xs: $box-shadow-sm
 $modal-content-box-shadow-sm-up: $box-shadow
 
-$modal-backdrop-bg: $black !default
+$modal-backdrop-bg: $color-shadow !default
 $modal-backdrop-opacity: .5 !default
 
 $modal-header-border-color: $color-border
@@ -151,7 +151,7 @@ $modal-scale-transform: scale(1.02) !default
 
 // Modal background
 .modal-backdrop
-  +overlay-backdrop(1050, $black, .5)
+  +overlay-backdrop(1050, $modal-backdrop-bg, .5)
 
 // Modal header
 // Top section of the modal w/ title and dismiss

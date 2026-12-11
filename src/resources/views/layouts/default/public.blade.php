@@ -31,7 +31,7 @@
 
         <div class="col-md-6 offset-md-3 text-center p-4">
             <div>
-                <img src="{{ $appshell->logoUri }}" class="w-25" />
+                <img src="{{ $appshell->logoUriFor($theme->colorScheme()) }}" class="w-25" />
             </div>
             <h4 class="text-center text-uppercase text-white mt-4"
                 style="font-weight: 300; letter-spacing: 2px">{{ $appshell->name }}</h4>

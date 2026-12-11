@@ -1,10 +1,8 @@
-@use "sass:color"
-
 // Sections: borderless content blocks, separated by whitespace instead of boxes
 // Rendered by the <x-appshell::section> component
 
 $section-spacing: 2rem !default
-$rail-bg: color.mix($purple-touch, $white, 55%) !default
+$rail-bg: var(--tr-rail-bg) !default
 $rail-width: 320px !default
 
 .section

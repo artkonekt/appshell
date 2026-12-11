@@ -1,12 +1,10 @@
 // Detail view: a record shown as a document (main column) with a property sidebar
 // eg. an issue page: title, description, sections & activity on the left, editable properties on the right
-@use "sass:color"
-
 $detail-view-aside-width: 300px !default
 $detail-view-column-max-width: 760px !default
 $property-label-width: 88px !default
 $detail-view-hover-bg: $color-light !default
-$detail-view-faint-text: color.adjust($color-secondary-text, $lightness: 15%) !default
+$detail-view-faint-text: $color-faint-text !default
 
 .detail-view
   display: grid
@@ -300,7 +298,7 @@ $detail-view-faint-text: color.adjust($color-secondary-text, $lightness: 15%) !d
       width: 14px
       height: 14px
       border-radius: 50%
-      background-color: $white
+      background-color: $color-surface
       transition: transform .15s
 
     &:checked
@@ -344,8 +342,8 @@ $detail-view-faint-text: color.adjust($color-secondary-text, $lightness: 15%) !d
   width: 21px
   height: 21px
   border-radius: 50%
-  background-color: $white
-  box-shadow: 0 0 0 4px $white
+  background-color: $color-surface
+  box-shadow: 0 0 0 4px $color-surface
 
 .timeline-body
   flex: 1
@@ -392,7 +390,7 @@ $detail-view-faint-text: color.adjust($color-secondary-text, $lightness: 15%) !d
   border: 1px solid $color-border
   border-radius: .625rem
   overflow: hidden
-  background-color: $white
+  background-color: $color-surface
   transition: border-color .15s
 
   &:focus-within

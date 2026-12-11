@@ -1,5 +1,22 @@
+@import "functions"
+@import "color-schemes"
+@import "schemes/zinc"
+@import "schemes/slate-blue"
+@import "schemes/sky"
 @import "variables"
 @import "mixins"
+
+// The default color scheme is on the root; the others go on `:root[data-trident-scheme="<id>"]`,
+// with the same id as the color scheme has in the TridentTheme class
+:root
+  +color-scheme($color-scheme-zinc)
+
+:root[data-trident-scheme="slate-blue"]
+  +color-scheme($color-scheme-slate-blue)
+
+:root[data-trident-scheme="sky"]
+  +color-scheme($color-scheme-sky)
+
 @import "typography"
 @import "base"
 @import "breadcrumbs"
@@ -15,6 +32,7 @@
 @import "cards"
 @import "collapse"
 @import "dropdown"
+@import "color-scheme-picker"
 @import "nav"
 @import "sidebar"
 @import "modals"
@@ -39,7 +57,8 @@
   display: flex
   align-items: center
   padding: 7px 24px 7px 0
-  background-color: $purple-touch
+  color: var(--tr-frame-fg)
+  background-color: var(--tr-frame-bg)
 
 .page-header-app-title
   flex: 0 0 230px
@@ -70,7 +89,7 @@
   width: 2rem
   height: 2rem
   padding: 0
-  color: $color-secondary-text
+  color: var(--tr-frame-tool)
   background-color: transparent
   border: 0
   border-radius: $generic-border-radius
@@ -79,8 +98,8 @@
   &:hover,
   &:focus,
   &[aria-expanded="true"]
-    color: $color-text
-    background-color: $purple-touch-darker
+    color: var(--tr-frame-tool-hover)
+    background-color: var(--tr-frame-tool-hover-bg)
 
 // The hamburger that opens the off-canvas sidebar and the search icon/back button; only on narrow screens
 .page-header-tool.sidebar-toggle,
@@ -104,7 +123,7 @@
 
 .page-search-input
   padding-left: 2.25rem
-  background-color: $white
+  background-color: $color-surface
 
 .page-header-breadcrumbbar
   display: flex
@@ -112,7 +131,7 @@
   align-items: center
   gap: 1rem
   padding: 12px 24px
-  background-color: $white
+  background-color: $color-surface
   border-bottom: 1px solid $color-border
   border-top-left-radius: calc(#{$workarea-border-radius} - 1px)
 
@@ -165,12 +184,12 @@
   margin: 1px
 
 .nav-app-selected
-  background-color: #f1f1f1
+  background-color: $color-light
 
 .filters
   margin: 15px 0
   padding-bottom: 15px
-  border-bottom: 1px solid #f1f1f1
+  border-bottom: 1px solid $color-light
 
 .avatar
   border-radius: 50em
@@ -279,7 +298,7 @@
     &:hover,
     &:focus-visible
       color: $color-text
-      background-color: $purple-touch
+      background-color: $color-light
 
   .page-actionbar
     flex-wrap: wrap

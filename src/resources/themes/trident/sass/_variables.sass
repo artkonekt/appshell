@@ -1,47 +1,41 @@
-@use "sass:color"
+// The colors come from the active color scheme (see _color-schemes.sass), as CSS custom properties.
+// They can't be used in Sass color functions (color.change, color.mix, etc.): use tr-alpha() and tr-mix() instead
+$color-primary: var(--tr-primary)
+$color-primary-dimmed: tr-alpha($color-primary, 0.35)
+$color-info: var(--tr-info)
+$color-info-dimmed: tr-alpha($color-info, 0.35)
+$color-success: var(--tr-success)
+$color-success-dimmed: tr-alpha($color-success, 0.35)
+$color-secondary: var(--tr-secondary)
+$color-secondary-text: var(--tr-secondary-text)
+$color-secondary-dimmed: tr-alpha($color-secondary-text, 0.35)
+$color-warning: var(--tr-warning)
+$color-warning-dimmed: tr-alpha($color-warning, 0.35)
+$color-danger: var(--tr-danger)
+$color-danger-dimmed: tr-alpha($color-danger, 0.35)
+$color-light: var(--tr-light)
+$color-light-dimmed: tr-alpha($color-light, 0.35)
+$color-light-text: var(--tr-light-text)
+$color-dark: var(--tr-dark)
+$color-dark-dimmed: tr-alpha($color-dark, 0.35)
+$color-muted-text: var(--tr-muted-text)
 
-$navy-deep: #041727
-$blue: #146EBE
-$grey-blue: #546783
-//$light-blue: #75A0D2
-$amethyst: #9593C4
-$rose-red: #CF5F89
-$rajah: #FFB072
-$jasmine: #F9DF79
-$mercury: #E8E8E4
-$mercury-darker: #c6bfc7
-$purple-touch: #F1F0F0
-$purple-touch-darker: #EAE0E1
-$black: #0D1D32
-$grey: #79808c
-$grey-darker: #494d55
-$white-almost: #FEFCFE
-$white: #FFFFFF
+$color-on-primary: var(--tr-on-primary)
+$color-on-secondary: var(--tr-on-secondary)
+$color-on-info: var(--tr-on-info)
+$color-on-success: var(--tr-on-success)
+$color-on-warning: var(--tr-on-warning)
+$color-on-danger: var(--tr-on-danger)
+$color-on-dark: var(--tr-on-dark)
 
-$color-primary: $navy-deep
-$color-primary-dimmed: color.change($color-primary, $alpha: 0.35)
-$color-info: $blue
-$color-info-dimmed: color.change($color-info, $alpha: 0.35)
-$color-success: $amethyst
-$color-success-dimmed: color.change($color-success, $alpha: 0.35)
-$color-secondary: $mercury
-$color-secondary-text: $grey
-$color-secondary-dimmed: color.change($color-secondary-text, $alpha: 0.35)
-$color-warning: $rajah
-$color-warning-dimmed: color.change($color-warning, $alpha: 0.35)
-$color-danger: $rose-red
-$color-danger-dimmed: color.change($color-danger, $alpha: 0.35)
-$color-light: $purple-touch
-$color-light-dimmed: color.change($color-light, $alpha: 0.35)
-$color-light-text: $purple-touch-darker
-$color-dark: $black
-$color-dark-dimmed: color.change($color-dark, $alpha: 0.35)
-$color-muted-text: $mercury-darker
-
-$color-link: $grey-darker
-$color-text: $black
-$color-text-lighter: $grey-darker
-$color-border: color.change($mercury, $alpha: 0.9)
+$color-link: var(--tr-link)
+$color-text: var(--tr-text)
+$color-text-lighter: var(--tr-text-lighter)
+$color-faint-text: var(--tr-faint-text)
+$color-border: var(--tr-border)
+$color-surface: var(--tr-surface)
+$color-surface-tinted: var(--tr-surface-tinted)
+$color-shadow: var(--tr-shadow)
 
 $spacer: 1rem !default
 $grid-breakpoints: (xs: 0, sm: 576px, md: 768px, lg: 992px, xl: 1200px, xxl: 1400px) !default

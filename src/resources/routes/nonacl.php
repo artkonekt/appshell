@@ -20,6 +20,10 @@ Route::put('preferences', [
     'uses' => 'PreferencesController@update',
     'as' => 'preferences.update'
 ]);
+Route::put('preferences/color-scheme', [
+    'uses' => 'PreferencesController@updateColorScheme',
+    'as' => 'preferences.color_scheme'
+]);
 
 Route::get('account', [
     'uses' => 'AccountController@display',

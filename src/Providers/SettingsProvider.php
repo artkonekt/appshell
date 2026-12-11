@@ -18,6 +18,7 @@ use Illuminate\Support\ServiceProvider;
 use Konekt\Address\Models\CountryProxy;
 use Konekt\AppShell\Settings\DefaultCurrency;
 use Konekt\AppShell\Settings\UiIconThemeSetting;
+use Konekt\AppShell\Settings\UiLogoUriOnDarkSetting;
 use Konekt\AppShell\Settings\UiLogoUriSetting;
 use Konekt\AppShell\Settings\UiNameSetting;
 use Konekt\AppShell\Settings\UiThemeSetting;
@@ -65,6 +66,7 @@ class SettingsProvider extends ServiceProvider
     {
         $this->settingsRegistry->add(new UiNameSetting());
         $this->settingsRegistry->add(new UiLogoUriSetting());
+        $this->settingsRegistry->add(new UiLogoUriOnDarkSetting());
         $this->settingsRegistry->add(new UiThemeSetting());
         $this->settingsRegistry->add(new UiIconThemeSetting());
     }
@@ -110,6 +112,11 @@ class SettingsProvider extends ServiceProvider
                'general_app',
                ['text', ['label' => __('Logo Image URI')]],
                UiLogoUriSetting::KEY
+           )
+           ->addSettingItem(
+               'general_app',
+               ['text', ['label' => __('Logo Image URI on Dark Backgrounds')]],
+               UiLogoUriOnDarkSetting::KEY
            );
 
         $ui->addChildNode('general', 'defaults', __('Defaults'))
