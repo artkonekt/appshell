@@ -111,4 +111,16 @@ class ColorSchemePreferenceTest extends TestCase
             ->assertSee('src="/logo-white.svg"', false)
             ->assertDontSee('/logo-blue.svg');
     }
+
+    #[Test]
+    public function the_public_layout_of_the_appshell_theme_uses_the_logo_for_dark_backgrounds(): void
+    {
+        Settings::set(UiLogoUriSetting::KEY, '/logo-blue.svg');
+        Settings::set(UiLogoUriOnDarkSetting::KEY, '/logo-white.svg');
+
+        $html = view('appshell::layouts.default.public')->render();
+
+        $this->assertStringContainsString('src="/logo-white.svg"', $html);
+        $this->assertStringNotContainsString('/logo-blue.svg', $html);
+    }
 }

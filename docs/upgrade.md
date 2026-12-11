@@ -1,5 +1,87 @@
 # Upgrading
 
+## 4.x -> 5.0
+
+### Themes Have Color Schemes
+
+Themes have one or more [color schemes](themes.md#color-schemes) instead of a single set of colors.
+
+If you have a theme that implements the `Konekt\AppShell\Contracts\Theme` interface,
+it needs the new `colorSchemes()`, `defaultColorScheme()`, `colorScheme()` and `withColorScheme()`
+methods. Themes using the `IsGenericTheme` trait get these from the trait, but they have to define
+their colors in the `defineColorSchemes()` method, instead of the `$themeColors` property:
+
+In v4:
+
+```php
+class MyTheme implements Theme
+{
+    use IsGenericTheme;
+
+    private array $themeColors = [
+        ThemeColor::PRIMARY => '#385170',
+        // ...
+        self::NONE_COLOR_KEY => '#444444',
+    ];
+}
+```
+
+in v5:
+
+```php
+use Konekt\AppShell\Theme\ColorScheme;
+
+class MyTheme implements Theme
+{
+    use IsGenericTheme;
+
+    protected function defineColorSchemes(): array
+    {
+        return [
+            new ColorScheme('default', 'Default', [
+                ThemeColor::PRIMARY => '#385170',
+                // ...
+                ColorScheme::NONE_COLOR_KEY => '#444444',
+            ]),
+        ];
+    }
+}
+```
+
+The `themeColorToHex()` and `hexToThemeColor()` methods, and the `theme_color()` helper,
+work as before, using the current user's color scheme.
+
+### Trident Sass Colors
+
+The Trident theme's Sass color variables (`$color-primary`, `$color-border`, etc.) hold CSS custom
+properties now, eg. `var(--tr-primary)`, so that they follow the color scheme.
+If your app has Sass files built on top of them:
+
+- Import `functions` before `variables`:
+  ```sass
+  @import "@vendor/konekt/appshell/src/resources/themes/trident/sass/functions"
+  @import "@vendor/konekt/appshell/src/resources/themes/trident/sass/variables"
+  ```
+- Replace the Sass color functions on these variables, as Sass can't compute them from a custom property:
+  - `color.change($color-info, $alpha: .1)` or `rgba($color-info, .1)` → `tr-alpha($color-info, .1)`
+  - `color.mix($color-info, $white, 10%)` → `tr-mix($color-info, $color-surface, 10%)`
+  - `color.adjust($color-success, $lightness: -20%)` → `var(--tr-success-strong)` (it's 18% darker)
+- The palette variables (`$navy-deep`, `$amethyst`, `$purple-touch`, etc.) moved to `schemes/_trident.sass`.
+  They have fixed values: to follow the color scheme, use the `$color-*` variables instead,
+  eg. `$color-success` instead of `$amethyst`.
+
+See [Trident Colors In CSS](themes.md#trident-colors-in-css) for the details.
+
+### Logo
+
+The default logo (`/images/appshell/logo.svg`) has been removed from the default config.
+Set the `logo_uri` in the config, or on the settings page. If your logo doesn't work on dark
+backgrounds, also set the new `logo_uri_on_dark`, which is used by the color schemes with a dark chrome,
+including the AppShell theme. See [Logo](configuration.md#logo).
+
+> These are the theme related changes; see the [Changelog](https://github.com/artkonekt/appshell/blob/master/Changelog.md)
+> for the complete list of the v5.0 changes.
+
 ## 3.x -> 4.0
 
 ## Group Component Has Been Renamed To Card

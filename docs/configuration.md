@@ -44,6 +44,37 @@ return [
 
 ![Allow customer selection for certain user types only](assign_customer_selection.gif)
 
+## Logo
+
+The logo is shown in the apps bar or the sidebar, and on the public pages (eg. login).
+There are two logos:
+
+| Config Key                                | Setting                        | Used                                                                      |
+|:------------------------------------------|:-------------------------------|:--------------------------------------------------------------------------|
+| `konekt.app_shell.ui.logo_uri`            | `appshell.ui.logo_uri`         | By the color schemes with a light chrome, eg. Trident's default           |
+| `konekt.app_shell.ui.logo_uri_on_dark`    | `appshell.ui.logo_uri_on_dark` | By the color schemes with a dark chrome, eg. Trident's Classic, AppShell  |
+
+The on-dark logo is optional (added in v5.0): if it's not set, every color scheme uses `logo_uri`.
+See [Color Schemes](themes.md#color-schemes) for more.
+
+```php
+return [
+    'modules' => [
+        Konekt\AppShell\Providers\ModuleServiceProvider::class => [
+            'ui' => [
+                'logo_uri' => '/images/logo-black.svg',
+                'logo_uri_on_dark' => '/images/logo-white.svg',
+            ],
+        ]
+    ]
+];
+```
+
+The config values are the defaults of the settings, which can be changed on the settings page,
+at General Settings › Application. A value saved there takes precedence over the config.
+
+If no logo is set, the Trident theme shows its own logo.
+
 ## Disable Parts
 
 You can disable the following features, by setting their respective keys to `true`:
