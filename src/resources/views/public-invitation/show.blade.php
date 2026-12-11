@@ -3,102 +3,59 @@
 @section('title'){{ __('Invitation to join :appname', ['appname' => $appname]) }}@stop
 
 @section('content')
-    <div class="col-md-8 col-lg-6">
-        @if($invitation->isStillValid())
-        <x-appshell::card tag="form" method="POST" action="{{ route('appshell.public.invitation.accept') }}">
-                @csrf
-            <h2 class="text-center">{{ __('Join :appname', ['appname' => $appname]) }}</h2>
-            <p class="text-center">
-                {{ __('You’ve been invited to create an account and join :appname.', ['appname' => $appname]) }}<br>
-                {{ __('To proceed, enter your details below.') }}
-            </p>
-            <hr>
-
-            <input type="hidden" name="hash" value="{{ $invitation->hash }}" />
+    @if($invitation->isStillValid())
+        <x-appshell::auth-panel :title="__('Join :appname', ['appname' => $appname])"
+                                :subtitle="__('You’ve been invited to create an account and join :appname. To proceed, enter your details below.', ['appname' => $appname])">
 
             @if ($errors->has('hash'))
-                <x-appshell::alert variant="danger">
+                <x-appshell::alert variant="danger" class="auth-alert" role="alert">
                     {{ __('The invitation code you\'re trying to use is wrong! Looks like a forged one.') }}
                 </x-appshell::alert>
             @endif
 
-            <div class="mb-4">
-                <input id="name" type="text"
-                       class="form-control form-control-lg{{ $errors->has('name') ? ' is-invalid' : '' }}"
-                       name="name" value="{{ $invitation->name }}"
-                       placeholder="{{ __('Your name (eg. John Smith)') }}" required autofocus
-                />
+            <form method="POST" action="{{ route('appshell.public.invitation.accept') }}" class="auth-form">
+                @csrf
+                <input type="hidden" name="hash" value="{{ $invitation->hash }}" />
 
-                @if ($errors->has('name'))
-                    <span class="invalid-feedback">
-                                <strong>{{ $errors->first('name') }}</strong>
-                            </span>
-                @endif
-            </div>
-            <div class="mb-4">
-                <input id="email" type="email" disabled="disabled"
-                       class="form-control form-control-sm{{ $errors->has('email') ? ' is-invalid' : '' }}"
-                       name="email" value="{{ $invitation->email }}"
-                       placeholder="{{ __('E-Mail Address') }}"
-                />
+                <x-appshell::auth-field name="name" :label="__('Name')" :value="old('name', $invitation->name)"
+                                        :placeholder="__('Your name (eg. John Smith)')" autocomplete="name" required autofocus />
 
-                @if ($errors->has('email'))
-                    <span class="invalid-feedback">
-                                <strong>{{ $errors->first('email') }}</strong>
-                            </span>
-                @endif
-            </div>
+                <x-appshell::auth-field name="email" type="email" :label="__('Email')" :value="$invitation->email" disabled />
 
-            <div style="display: none">
-                {{-- This block is to trick browser's autocompletion detection which is extremely pushy --}}
+                <div style="display: none">
+                    {{-- This block is to trick browser's autocompletion detection which is extremely pushy --}}
                     <?php $fakeElementId = 'ooh' . uniqid(); ?>
-                <input type="text" name="{{ $fakeElementId }}" id="{{ $fakeElementId }}" value="{{ uniqid() }}" />
+                    <input type="text" name="{{ $fakeElementId }}" id="{{ $fakeElementId }}" value="{{ uniqid() }}" />
+                </div>
+
+                <x-appshell::auth-field name="password" type="password" :label="__('Password')" autocomplete="new-password" required />
+
+                <x-appshell::auth-field name="password_confirmation" id="password-confirm" type="password" :label="__('Confirm password')"
+                                        autocomplete="new-password" required />
+
+                <button type="submit" class="btn btn-primary auth-submit">{{ __('Create account and join') }}</button>
+            </form>
+
+        </x-appshell::auth-panel>
+    @else
+        <x-appshell::auth-panel :title="__('Join :appname', ['appname' => $appname])">
+            <div class="auth-alert">
+                @include('appshell::public-invitation._invalid')
             </div>
 
-            <div class="mb-4 row">
-                <label for="password" class="col-md-4 col-form-label text-md-end">{{ __('Password') }}</label>
-
-                <div class="col-md-6">
-                    <input id="password" type="password" class="form-control{{ $errors->has('password') ? ' is-invalid' : '' }}" name="password" required>
-
-                    @if ($errors->has('password'))
-                        <span class="invalid-feedback">
-                                <strong>{{ $errors->first('password') }}</strong>
-                            </span>
-                    @endif
-                </div>
-            </div>
-
-            <div class="mb-4 row">
-                <label for="password-confirm" class="col-md-4 col-form-label text-md-end">{{ __('Confirm Password') }}</label>
-
-                <div class="col-md-6">
-                    <input id="password-confirm" type="password" class="form-control" name="password_confirmation" required>
-                </div>
-            </div>
-
-            <x-slot:footer>
-                <div class="d-grid">
-                    <x-appshell::button variant="primary">
-                        {{ __('Create account and join') }}
-                    </x-appshell::button>
-                </div>
-            </x-slot:footer>
-        </x-appshell::card>
-        @else
-            @include('appshell::public-invitation._invalid')
-        @endif
-    </div>
+            <a href="{{ route($appshell->routes['login']) }}" class="btn btn-primary auth-submit">{{ __('Go to login') }}</a>
+        </x-appshell::auth-panel>
+    @endif
 @endsection
 
-@push('scripts')
+@push('footer-scripts')
+    @if($invitation->isStillValid())
     <script>
-        @if($invitation->isStillValid())
         document.addEventListener("DOMContentLoaded", function() {
             setTimeout(function() {
                 document.getElementById('{{ $fakeElementId }}').remove();
             }, 470);
         });
-        @endif
     </script>
+    @endif
 @endpush

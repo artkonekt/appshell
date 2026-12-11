@@ -46,6 +46,7 @@
 <!-- Scripts -->
 @stack('scripts')
 @include('appshell::layouts.default._js')
+@stack('footer-scripts')
 
 @include('appshell::layouts.default._footer_includes', ['appshellLayout' => 'public'])
 </body>

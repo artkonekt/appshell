@@ -23,6 +23,10 @@
 - Improved the Text, Link, MultiText and Badge widgets' rendering performance by bypassing Blade when the theme uses AppShell's stock widget views (overridden views are still rendered via Blade). The bypass can be turned off with `StockView::disableBladeBypass()`, eg. to see the widget views in the debugbar
 - Fixed the Text widget's bold and color classes being appended to the existing classes without a separating space
 - Fixed the Text widget's color style accumulating, and the color's implicit wrapper tag leaking into subsequent renders when the same widget instance renders multiple items (eg. table rows)
+- Added the `auth-panel` and `auth-field` components, for the public pages like login, password reset and invitations
+- Redesigned the public invitation pages with the auth components, so that they look right in the Trident theme as well
+- Fixed the script of the invitation page (that removes the autocompletion trap) not being rendered in the Trident theme
+- Added the `footer-scripts` stack to the public layout of the default theme
 - Fixed the `text_if_empty` modifier throwing a TypeError on non-string (eg. numeric) values
 - Added the Section component (a borderless card alternative) and the page rail, stat strip, segmented control, item list, accent item and date tile styles to the Trident theme
 - Added the Placeholder component and the Bootstrap 5.3 compatible placeholder (loading skeleton) styles to the Trident theme
