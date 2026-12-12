@@ -7,8 +7,6 @@
   border-radius: $generic-border-radius
   border: 1px solid $color-border
   color: $color-text-lighter
-  box-shadow: 0 0 6px $color-border
-
 
 .card-body
   // Enable `flex-grow: 1` for decks and groups so that card blocks take up
@@ -50,8 +48,7 @@
   font-size: 1.75rem!important
 
 =card-accent-variant($color, $alpha, $link-color)
-  border-color: tr-alpha($color, $alpha)
-  box-shadow: 0 0 6px tr-alpha($color, $alpha + 0.01)
+  border-top: 5px solid tr-alpha($color, $alpha)
 
 .card-accent-primary
   +card-accent-variant($color-primary, 0.35, $color-primary)
