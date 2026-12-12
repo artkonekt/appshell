@@ -49,6 +49,7 @@
 
 .nav-tabs
   --nav-link-color: #{$color-secondary-text}
+  border-bottom: 1px solid $color-border
 
   .nav-link
     border-bottom: 2px solid transparent
@@ -64,3 +65,8 @@
 
 .tab-content > .active
   display: block
+
+.tab-pane > .card:first-child
+  border-top: none
+  border-top-left-radius: 0
+  border-top-right-radius: 0

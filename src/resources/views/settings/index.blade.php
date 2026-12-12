@@ -20,7 +20,7 @@
                 @foreach($tree->nodes() as $tab)
                     <x-appshell::tab.pane :id="$tab->id()" :active="$loop->first">
                         @foreach($tab->children() as $group)
-                            <x-appshell::card accent="secondary">
+                            <x-appshell::card>
                                 <x-slot:title>{{ $group->label() }}</x-slot:title>
                                 @foreach($group->items() as $item)
                                     @component('appshell::components.form.' . $item->getWidget()->component(),

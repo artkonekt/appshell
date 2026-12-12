@@ -28,7 +28,7 @@
                         'active' => $loop->first
                     ])
                         @foreach($tab->children() as $group)
-                            <x-appshell::card accent="secondary">
+                            <x-appshell::card>
                                 <x-slot:title>{{ $group->label() }}</x-slot:title>
                                 @foreach($group->items() as $item)
                                     @component(theme_widget('form.' . $item->getWidget()->component()),
