@@ -18,6 +18,7 @@
 - Fixed the Trident dropdowns requiring two clicks to open when the Bootstrap JS is also loaded on the page
 - Added the `color` (hex) and `classic` attributes to the Badge component
 - Added the `classic` option to the Badge widget
+- Fixed the cancel button having no effect in Firefox by rendering it as a `<button>` instead of an `<a href="#">`
 - Improved view rendering performance by registering the theme view composer as a static closure (the composer object is no longer resolved via the container for every view)
 - Improved widget rendering performance by parsing the `$model.*` substitution templates and data paths only once
 - Improved the Text, Link, MultiText and Badge widgets' rendering performance by bypassing Blade when the theme uses AppShell's stock widget views (overridden views are still rendered via Blade). The bypass can be turned off with `StockView::disableBladeBypass()`, eg. to see the widget views in the debugbar
