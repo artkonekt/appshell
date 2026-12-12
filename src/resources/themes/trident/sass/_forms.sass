@@ -36,6 +36,22 @@ $form-select-indicator-size: 1.8rem
   height: calc(#{$input-line-height}em + #{2 * $input-padding-y-sm} + 2px)
   padding: $input-padding-y-sm $input-padding-x-sm
 
+// Read-only plain text, aligned with the form controls
+.form-control-plaintext
+  display: block
+  width: 100%
+  padding: $input-padding-y 0
+  margin-bottom: 0
+  font-size: $font-size-sm
+  line-height: $input-line-height
+  color: $color-text
+  background-color: transparent
+  border: solid transparent
+  border-width: 1px 0
+
+  &:focus
+    outline: 0
+
 .form-select
   -moz-padding-start: calc(.75rem - 3px)
   background-image: url("data:image/svg+xml;charset=utf-8,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'%3E%3Cpath fill='none' stroke='%23343a40' stroke-linecap='round' stroke-linejoin='round' stroke-width='2' d='m2 5 6 6 6-6'/%3E%3C/svg%3E")

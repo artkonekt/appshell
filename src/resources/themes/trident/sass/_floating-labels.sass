@@ -1,0 +1,110 @@
+// Floating labels
+// Class compatible with Bootstrap 5.3: https://getbootstrap.com/docs/5.3/forms/floating-labels/
+// Rendered by the <x-appshell::floating-label> component, but the classes can be used directly as well.
+// The control must come before the label, and it needs a placeholder, as the label floats on `:placeholder-shown`
+
+$form-floating-height: calc(3.25rem + 2px) !default
+$form-floating-line-height: $input-line-height !default
+$form-floating-padding-x: .75rem !default
+$form-floating-padding-y: 1.125rem !default
+$form-floating-input-padding-t: 1.5rem !default
+$form-floating-input-padding-b: .5rem !default
+$form-floating-label-height: 1.5em !default
+$form-floating-label-color: $color-secondary-text !default
+$form-floating-label-disabled-color: $color-muted-text !default
+$form-floating-label-transform: scale(.85) translateY(-.625rem) translateX(.15rem) !default
+$form-floating-transition: opacity .1s ease-in-out, transform .1s ease-in-out !default
+
+.form-floating
+  position: relative
+
+  > .form-control,
+  > .form-control-plaintext,
+  > .form-select
+    height: $form-floating-height
+    min-height: $form-floating-height
+    line-height: $form-floating-line-height
+
+  > label
+    position: absolute
+    top: 0
+    left: 0
+    z-index: 2
+    // Allows textareas
+    height: 100%
+    max-width: 100%
+    padding: $form-floating-padding-y $form-floating-padding-x
+    overflow: hidden
+    font-size: $font-size-sm
+    line-height: $form-floating-line-height
+    color: $color-text
+    text-align: start
+    text-overflow: ellipsis
+    white-space: nowrap
+    pointer-events: none
+    // Required for aligning the label's text with the control's, as it affects the inner box model
+    border: 1px solid transparent
+    transform-origin: 0 0
+    +transition($form-floating-transition)
+
+  > .form-control,
+  > .form-control-plaintext
+    padding: $form-floating-padding-y $form-floating-padding-x
+
+    &::placeholder
+      color: transparent
+
+    &:focus,
+    &:not(:placeholder-shown)
+      padding-top: $form-floating-input-padding-t
+      padding-bottom: $form-floating-input-padding-b
+
+    // Duplicated because `:-webkit-autofill` invalidates the other selectors when grouped
+    &:-webkit-autofill
+      padding-top: $form-floating-input-padding-t
+      padding-bottom: $form-floating-input-padding-b
+
+  > .form-select
+    padding-top: $form-floating-input-padding-t
+    padding-bottom: $form-floating-input-padding-b
+    padding-left: $form-floating-padding-x
+
+  > .form-control:focus,
+  > .form-control:not(:placeholder-shown),
+  > .form-control-plaintext,
+  > .form-select
+    ~ label
+      color: $form-floating-label-color
+      transform: $form-floating-label-transform
+
+      // Covers the scrolled content of textareas behind the floating label
+      &::after
+        position: absolute
+        inset: $form-floating-padding-y ($form-floating-padding-x * .5)
+        z-index: -1
+        height: $form-floating-label-height
+        content: ""
+        background-color: $color-surface-tinted
+        border-radius: $form-control-border-radius
+
+  // The controls get a different background when focused
+  > .form-control:focus,
+  > .form-select:focus
+    ~ label::after
+      background-color: $color-surface
+
+  // Duplicated because `:-webkit-autofill` invalidates the other selectors when grouped
+  > .form-control:-webkit-autofill
+    ~ label
+      color: $form-floating-label-color
+      transform: $form-floating-label-transform
+
+  > .form-control-plaintext
+    ~ label
+      // Required to properly position the label text, as explained above
+      border-width: 1px 0
+
+  // The `.form-control` selector is required because of specificity
+  > :disabled ~ label,
+  > .form-control:disabled ~ label
+    color: $form-floating-label-disabled-color

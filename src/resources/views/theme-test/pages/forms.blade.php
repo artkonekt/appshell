@@ -20,6 +20,45 @@
                 </x-slot:footer>
             </x-appshell::card>
         </div>
+        <div class="col col-md-6">
+            <x-appshell::card accent="info">
+                <x-slot:title>Floating Labels</x-slot:title>
+                <div class="mb-3">
+                    <x-appshell::floating-label label="Name">
+                        <input class="form-control" placeholder="Name">
+                    </x-appshell::floating-label>
+                </div>
+                <div class="mb-3">
+                    <x-appshell::floating-label label="E-mail">
+                        <input class="form-control form-control-lg" type="email" value="x@y.com" placeholder="E-mail">
+                    </x-appshell::floating-label>
+                </div>
+                <div class="mb-3">
+                    <x-appshell::floating-label label="Country">
+                        <select class="form-select">
+                            <option>Germany</option>
+                            <option>Romania</option>
+                        </select>
+                    </x-appshell::floating-label>
+                </div>
+                <div class="mb-3">
+                    <div class="input-group">
+                        <span class="input-group-text">{!! icon('user') !!}</span>
+                        <x-appshell::floating-label label="Full name">
+                            <input class="form-control" placeholder="Full name">
+                        </x-appshell::floating-label>
+                    </div>
+                </div>
+                <div class="mb-3">
+                    <x-appshell::floating-label label="Comments">
+                        <textarea class="form-control" placeholder="Comments" style="height: 100px">Lorem ipsum dolor sit amet, consectetur adipiscing elit.</textarea>
+                    </x-appshell::floating-label>
+                </div>
+                <x-appshell::floating-label label="Disabled">
+                    <input class="form-control" placeholder="Disabled" disabled>
+                </x-appshell::floating-label>
+            </x-appshell::card>
+        </div>
     </div>
 
 
