@@ -31,7 +31,8 @@ class BadgeComponentTest extends TestCase
 
         $this->assertStringContainsString('class="label-chip"', $html);
         $this->assertStringNotContainsString('class="badge', $html);
-        $this->assertStringContainsString('style="background-color: #ffb072"', $html);
+        $this->assertStringContainsString('<i class="label-chip-dot label-chip-dot-warning"></i>', $html);
+        $this->assertStringNotContainsString('style=', $html);
         $this->assertStringContainsString('backend</span>', $html);
     }
 

@@ -39,6 +39,19 @@ class Badge extends BaseComponent
         return ThemeColor::has($this->variant) ? theme_color($this->variant) : theme_color(ThemeColor::PRIMARY);
     }
 
+    /**
+     * The semantic color of the label chip's dot, if no explicit color was given. The dot gets it
+     * via a CSS class, so that it follows the color scheme (unlike a hex value, which is fixed)
+     */
+    public function dotVariant(): ?string
+    {
+        if (null !== $this->color) {
+            return null;
+        }
+
+        return ThemeColor::has($this->variant) ? $this->variant : ThemeColor::PRIMARY;
+    }
+
     /** Inline style for classic badges that have an explicit background color */
     public function classicStyle(): ?string
     {

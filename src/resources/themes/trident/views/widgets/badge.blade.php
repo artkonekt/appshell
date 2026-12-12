@@ -1,1 +1,1 @@
-<span {!! collect($tagAttributes)->map(fn ($value, $attribute) => $attribute . '="' . e($value) . '"')->implode(' ') !!}><i class="label-chip-dot" style="background-color: {{ $dotColor }}"></i>{!! $content !!}</span>
+<span {!! collect($tagAttributes)->map(fn ($value, $attribute) => $attribute . '="' . e($value) . '"')->implode(' ') !!}>@if(null !== $dotVariant)<i class="label-chip-dot label-chip-dot-{{ $dotVariant }}"></i>@else<i class="label-chip-dot" style="background-color: {{ $dotColor }}"></i>@endif{!! $content !!}</span>

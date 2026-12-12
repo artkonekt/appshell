@@ -93,30 +93,41 @@ class Badge implements Widget
             }
         }
 
-        $dotColor = $this->dotColor($data);
+        [$dotVariant, $dotColor] = $this->dotColor($data);
         if (StockView::canBypassBlade($this->chipView())) {
-            return self::renderChipWithoutBlade($content, $dotColor, $tagAttributes);
+            return self::renderChipWithoutBlade($content, $dotVariant, $dotColor, $tagAttributes);
         }
 
         return View::make($this->chipView(), [
             'content' => $content,
+            'dotVariant' => $dotVariant,
             'dotColor' => $dotColor,
             'tagAttributes' => $tagAttributes,
         ])->render();
     }
 
     /** Mirrors the stock widgets/badge.blade.php view of the Trident theme */
-    private static function renderChipWithoutBlade(string $content, string $dotColor, array $tagAttributes): string
+    private static function renderChipWithoutBlade(string $content, ?string $dotVariant, ?string $dotColor, array $tagAttributes): string
     {
         $attributes = [];
         foreach ($tagAttributes as $attribute => $value) {
             $attributes[] = $attribute . '="' . e($value) . '"';
         }
 
-        return '<span ' . implode(' ', $attributes) . '><i class="label-chip-dot" style="background-color: ' . e($dotColor) . '"></i>' . $content . "</span>\n";
+        $dot = null !== $dotVariant
+            ? '<i class="label-chip-dot label-chip-dot-' . e($dotVariant) . '"></i>'
+            : '<i class="label-chip-dot" style="background-color: ' . e($dotColor) . '"></i>';
+
+        return '<span ' . implode(' ', $attributes) . '>' . $dot . $content . "</span>\n";
     }
 
-    private function dotColor($data = null): string
+    /**
+     * Theme colors are given as a variant (rendered as a CSS class, so that the dot follows the
+     * color scheme when it's switched), any other color as a hex value
+     *
+     * @return array{0: ?string, 1: ?string} The dot's variant and its hex color; only one of them is set
+     */
+    private function dotColor($data = null): array
     {
         $text = self::makeCallable($this->options['text'] ?? '$model');
         $colorDef = $this->options['color'] ?? null;
@@ -129,10 +140,10 @@ class Badge implements Widget
         );
 
         if (!$color->themeColor->isNone()) {
-            return $this->theme->themeColorToHex($color->themeColor->value());
+            return [$color->themeColor->value(), null];
         }
 
-        return $color->color ?? $this->theme->themeColorToHex(ThemeColor::PRIMARY);
+        return null !== $color->color ? [null, $color->color] : [ThemeColor::PRIMARY, null];
     }
 
     private function calculateAttributes(array $options, $data = null): array

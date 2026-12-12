@@ -33,6 +33,14 @@ $label-chip-hover-bg: $color-light !default
   border-radius: 50%
   flex: none
 
+// The dot colors of the theme colors. They come from the color scheme's custom properties
+// (not from inline hex colors), so that the dots follow the color scheme when it's switched
+$label-chip-dot-colors: (primary: $color-primary, secondary: $color-secondary, info: $color-info, success: $color-success, warning: $color-warning, danger: $color-danger, text: $color-text, dark: $color-dark, light: $color-light, muted: $color-muted-text)
+
+@each $name, $color in $label-chip-dot-colors
+  .label-chip-dot-#{$name}
+    background-color: $color
+
 .label-chip-add
   border-style: dashed
   color: $color-secondary-text

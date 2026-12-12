@@ -26,16 +26,17 @@ class BadgeWidgetTridentTest extends TestCase
         $html = trim(Badge::create(new TridentTheme(), ['text' => 'Hot Deal'])->render());
 
         $this->assertStringStartsWith('<span class="label-chip">', $html);
-        $this->assertStringContainsString('<i class="label-chip-dot" style="background-color: #041727"></i>Hot Deal</span>', $html);
+        $this->assertStringContainsString('<i class="label-chip-dot label-chip-dot-primary"></i>Hot Deal</span>', $html);
         $this->assertStringNotContainsString('badge', $html);
     }
 
     /** @test */
-    public function semantic_colors_are_converted_to_the_themes_hex_color_for_the_dot()
+    public function semantic_colors_are_rendered_as_a_dot_class_so_that_they_follow_the_color_scheme()
     {
         $html = Badge::create(new TridentTheme(), ['text' => 'Expired', 'color' => 'danger'])->render();
 
-        $this->assertStringContainsString('style="background-color: #cf5f89"', $html);
+        $this->assertStringContainsString('<i class="label-chip-dot label-chip-dot-danger"></i>', $html);
+        $this->assertStringNotContainsString('style=', $html);
         $this->assertStringNotContainsString('text-bg-danger', $html);
     }
 
@@ -54,7 +55,7 @@ class BadgeWidgetTridentTest extends TestCase
     {
         $badge = Badge::create(new TridentTheme(), ['text' => '$model', 'color' => ['bool' => ['success', '#123456']]]);
 
-        $this->assertStringContainsString('background-color: #9593c4', $badge->render(true));
+        $this->assertStringContainsString('label-chip-dot-success', $badge->render(true));
         $this->assertStringContainsString('background-color: #123456', $badge->render(false));
     }
 
