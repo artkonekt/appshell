@@ -1,0 +1,85 @@
+// Form validation
+// Class compatible with Bootstrap 5.3: https://getbootstrap.com/docs/5.3/forms/validation/
+// Server side validation: the `.is-invalid`/`.is-valid` class on the control (or on its `.form-check`/`.form-floating` wrapper);
+// browser validation: the `.was-validated` class on the form, then the controls' `:invalid`/`:valid` state.
+// The feedback (`.invalid-feedback`, `.invalid-tooltip`, etc.) is shown when it's a following sibling of an invalid element.
+// Unlike Bootstrap, the controls don't get a status icon, only a colored border
+
+$form-feedback-margin-top: .25rem !default
+$form-feedback-font-size: $font-size-xs !default
+$form-feedback-tooltip-padding-y: .25rem !default
+$form-feedback-tooltip-padding-x: .5rem !default
+
+=form-validation-state-selector($state)
+  .was-validated &:#{$state},
+  &.is-#{$state}
+    @content
+
+// $token is the name of a color scheme token that has the -strong (text) and the on- (text on its fill) variants
+=form-validation-state($state, $token)
+  $color: var(--tr-#{$token})
+  $text-color: var(--tr-#{$token}-strong)
+  $focus-box-shadow: 0 0 0 .25rem tr-alpha($color, .35)
+
+  .#{$state}-feedback
+    display: none
+    width: 100%
+    margin-top: $form-feedback-margin-top
+    font-size: $form-feedback-font-size
+    line-height: $input-line-height
+    color: $text-color
+
+  .#{$state}-tooltip
+    position: absolute
+    top: 100%
+    z-index: 5
+    display: none
+    max-width: 100%
+    padding: $form-feedback-tooltip-padding-y $form-feedback-tooltip-padding-x
+    margin-top: .1rem
+    font-size: $form-feedback-font-size
+    line-height: $input-line-height
+    color: var(--tr-on-#{$token})
+    background-color: $color
+    border-radius: $form-control-border-radius
+
+  .was-validated :#{$state},
+  .is-#{$state}
+    ~ .#{$state}-feedback,
+    ~ .#{$state}-tooltip
+      display: block
+
+  .form-control,
+  .form-select
+    +form-validation-state-selector($state)
+      border-color: $color
+
+      &:focus
+        border-color: $color
+        box-shadow: $focus-box-shadow
+
+  // The checks and radios are the browser's own, so the accent color is the one to change, not the border
+  .form-check-input
+    +form-validation-state-selector($state)
+      accent-color: $color
+
+      ~ .form-check-label
+        color: $text-color
+
+  .form-check-inline .form-check-input
+    ~ .#{$state}-feedback
+      margin-left: .5em
+
+  // Keep the colored borders above the neighbouring elements' borders
+  .input-group
+    > .form-control:not(:focus),
+    > .form-select:not(:focus),
+    > .form-floating:not(:focus-within)
+      +form-validation-state-selector($state)
+        @if $state == valid
+          z-index: 3
+        @else
+          z-index: 4
+
++form-validation-state(valid, success)
++form-validation-state(invalid, danger)

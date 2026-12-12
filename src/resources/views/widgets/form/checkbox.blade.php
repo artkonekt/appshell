@@ -1,5 +1,5 @@
 <div class="mb-3">
-    <div class="form-check">
+    <div @class(['form-check', 'is-invalid' => $errors->has($name)])>
         <input type="hidden" name="{{ $name }}" value="0" />
         <input @class(['form-check-input', 'is-invalid' => $errors->has($name)])
                type="checkbox"

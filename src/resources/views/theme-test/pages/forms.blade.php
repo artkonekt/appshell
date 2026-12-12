@@ -59,6 +59,51 @@
                 </x-appshell::floating-label>
             </x-appshell::card>
         </div>
+        <div class="col col-md-6">
+            <x-appshell::card accent="danger">
+                <x-slot:title>Validation</x-slot:title>
+                <label class="form-label">Name</label>
+                <div class="mb-3">
+                    <input class="form-control is-invalid" placeholder="Enter text here">
+                    <div class="invalid-feedback">The name field is required.</div>
+                </div>
+                <label class="form-label">E-mail</label>
+                <div class="mb-3">
+                    <input class="form-control is-valid" type="email" value="x@y.com">
+                    <div class="valid-feedback">Looks good!</div>
+                </div>
+                <label class="form-label">Type</label>
+                <div class="mb-3">
+                    <select class="form-select is-invalid">
+                        <option>Choose a type</option>
+                    </select>
+                    <div class="invalid-feedback">Pick a type.</div>
+                </div>
+                <div class="mb-3">
+                    <div class="input-group has-validation">
+                        <span class="input-group-text">{!! icon('user') !!}</span>
+                        <x-appshell::floating-label label="Full name" :is-invalid="true">
+                            <input class="form-control is-invalid" placeholder="Full name">
+                        </x-appshell::floating-label>
+                        <div class="invalid-feedback">The full name field is required.</div>
+                    </div>
+                </div>
+                <div class="mb-3">
+                    <div class="form-check is-invalid">
+                        <input class="form-check-input is-invalid" type="checkbox" id="theme-test-terms">
+                        <label class="form-check-label" for="theme-test-terms">Accept the terms</label>
+                    </div>
+                    <div class="invalid-feedback">You must accept the terms.</div>
+                </div>
+                <form class="was-validated" onsubmit="return false">
+                    <label class="form-label">Browser validation</label>
+                    <div class="position-relative">
+                        <input class="form-control" required placeholder="Required">
+                        <div class="invalid-tooltip">Please fill out this field.</div>
+                    </div>
+                </form>
+            </x-appshell::card>
+        </div>
     </div>
 
 
