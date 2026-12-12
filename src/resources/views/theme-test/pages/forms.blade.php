@@ -152,6 +152,85 @@
                 </label>
             </x-appshell::card>
         </div>
+        <div class="col col-md-6">
+            <x-appshell::card accent="warning">
+                <x-slot:title>Checks and Radios</x-slot:title>
+                <label class="form-label">Name</label>
+                <div class="mb-3">
+                    <input class="form-control" placeholder="The checks below line up with this input">
+                </div>
+                <div class="mb-3">
+                    <div class="form-check">
+                        <input class="form-check-input" type="checkbox" id="theme-test-check-1" checked>
+                        <label class="form-check-label" for="theme-test-check-1">Checked checkbox</label>
+                    </div>
+                    <div class="form-check">
+                        <input class="form-check-input" type="checkbox" id="theme-test-check-2">
+                        <label class="form-check-label" for="theme-test-check-2">A checkbox with a long label that wraps to multiple lines, and the lines stay aligned with each other</label>
+                    </div>
+                    <div class="form-check">
+                        <input class="form-check-input" type="checkbox" id="theme-test-check-3" disabled>
+                        <label class="form-check-label" for="theme-test-check-3">Disabled checkbox</label>
+                    </div>
+                </div>
+                <div class="mb-3">
+                    <div class="form-check form-check-inline">
+                        <input class="form-check-input" type="checkbox" id="theme-test-check-inline-1" checked>
+                        <label class="form-check-label" for="theme-test-check-inline-1">Inline</label>
+                    </div>
+                    <div class="form-check form-check-inline">
+                        <input class="form-check-input" type="checkbox" id="theme-test-check-inline-2">
+                        <label class="form-check-label" for="theme-test-check-inline-2">Checkboxes</label>
+                    </div>
+                </div>
+                <div class="mb-3">
+                    <div class="form-check">
+                        <input class="form-check-input" type="radio" name="theme-test-radio" id="theme-test-radio-1" checked>
+                        <label class="form-check-label" for="theme-test-radio-1">First radio</label>
+                    </div>
+                    <div class="form-check">
+                        <input class="form-check-input" type="radio" name="theme-test-radio" id="theme-test-radio-2">
+                        <label class="form-check-label" for="theme-test-radio-2">Second radio</label>
+                    </div>
+                </div>
+                <div class="mb-3 row">
+                    <label class="col-form-label col-md-4" for="theme-test-priority">Priority</label>
+                    <div class="col-md-8">
+                        <input class="form-control" type="number" id="theme-test-priority" value="48">
+                    </div>
+                </div>
+                <div class="mb-3 row">
+                    <label class="col-form-label col-md-4">Type</label>
+                    <div class="col-md-8">
+                        <div class="form-check form-check-inline">
+                            <input class="form-check-input" type="radio" name="theme-test-type" id="theme-test-type-1">
+                            <label class="form-check-label" for="theme-test-type-1">Bug</label>
+                        </div>
+                        <div class="form-check form-check-inline">
+                            <input class="form-check-input" type="radio" name="theme-test-type" id="theme-test-type-2" checked>
+                            <label class="form-check-label" for="theme-test-type-2">Task</label>
+                        </div>
+                        <div class="form-check form-check-inline">
+                            <input class="form-check-input" type="radio" name="theme-test-type" id="theme-test-type-3">
+                            <label class="form-check-label" for="theme-test-type-3">Ticket</label>
+                        </div>
+                    </div>
+                </div>
+                <div class="row">
+                    <label class="col-form-label col-md-4">Severity</label>
+                    <div class="col-md-8">
+                        <div class="form-check">
+                            <input class="form-check-input" type="radio" name="theme-test-severity" id="theme-test-severity-1">
+                            <label class="form-check-label" for="theme-test-severity-1">Critical</label>
+                        </div>
+                        <div class="form-check">
+                            <input class="form-check-input" type="radio" name="theme-test-severity" id="theme-test-severity-2" checked>
+                            <label class="form-check-label" for="theme-test-severity-2">Normal</label>
+                        </div>
+                    </div>
+                </div>
+            </x-appshell::card>
+        </div>
     </div>
 
 

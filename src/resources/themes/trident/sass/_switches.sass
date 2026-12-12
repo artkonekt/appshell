@@ -62,16 +62,9 @@ $switch-transition-duration: .15s !default
     &, &::after
       transition: none
 
-// Form switch
+// Form switch, laid out by .form-check
 .form-switch
-  display: flex
-  flex-wrap: wrap
   align-items: center
-  column-gap: .5rem
-  padding-left: 0
-
-  &.form-check-inline
-    display: inline-flex
 
   .form-check-input
     // A ring in the validation state's color; the label gets colored by the form validation styles

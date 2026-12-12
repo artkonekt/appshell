@@ -68,15 +68,32 @@ $form-select-indicator-size: 1.8rem
   height: calc(#{$input-line-height}em + #{2 * $input-padding-y-sm} + 2px)
   padding: $input-padding-y-sm calc($input-padding-x-sm + $form-select-indicator-size) $input-padding-y-sm $input-padding-x-sm
 
+// Checks and radios
+// Unlike Bootstrap, there's no left padding: Bootstrap reserves a gutter with it and floats its own drawn
+// control into it with a negative margin, but here the controls are the browser's own, so it would only indent them.
+// The label is a separate flex item, so the lines of a long label still wrap below each other, not below the control
 .form-check
-  display: block
+  display: flex
+  flex-wrap: wrap
+  align-items: baseline
+  column-gap: .5em
   margin-bottom: .125rem
   min-height: 1.40625rem
-  padding-left: 1.5em
 
 .form-check-inline
-  display: inline-block
+  display: inline-flex
   margin-right: 1rem
+
+.form-check-input
+  flex: none
+  margin: 0
+
+// A zero basis keeps a long label next to the control (it wraps within itself, instead of onto a new flex line),
+// and the max-width keeps the clickable area to the label's text
+.form-check-label
+  flex: 1 1 0
+  min-width: 0
+  max-width: max-content
 
 .form-label, .col-form-label
   font-weight: 500
