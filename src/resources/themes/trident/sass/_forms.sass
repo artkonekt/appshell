@@ -26,14 +26,15 @@ $form-select-indicator-size: 1.8rem
 
 .form-control-lg
   font-size: $font-size-bigger
-  min-height: calc($font-size-bigger + .7rem + 2px)
-  padding: $input-padding-x-lg $input-padding-y-lg
+  min-height: calc(#{$input-line-height}em + #{2 * $input-padding-y-lg} + 2px)
+  padding: $input-padding-y-lg $input-padding-x-lg
 
 .form-control-sm
-  line-height: 1
   font-size: $font-size-xs
-  min-height: calc($font-size-xs + .3rem + 2px)
-  padding: .15rem .25rem
+  // Fixed height: Chrome won't shrink an <input>'s line box below the font's `normal`
+  // line-height, so min-height alone can't keep inputs and selects the same size
+  height: calc(#{$input-line-height}em + #{2 * $input-padding-y-sm} + 2px)
+  padding: $input-padding-y-sm $input-padding-x-sm
 
 .form-select
   -moz-padding-start: calc(.75rem - 3px)
@@ -44,6 +45,13 @@ $form-select-indicator-size: 1.8rem
   line-height: 1.25
   padding: $input-padding-y calc($input-padding-x + $form-select-indicator-size) $input-padding-y $input-padding-x
 
+.form-select-sm
+  font-size: $font-size-xs
+  // Fixed height: Chrome won't shrink an <input>'s line box below the font's `normal`
+  // line-height, so min-height alone can't keep inputs and selects the same size
+  height: calc(#{$input-line-height}em + #{2 * $input-padding-y-sm} + 2px)
+  padding: $input-padding-y-sm calc($input-padding-x-sm + $form-select-indicator-size) $input-padding-y-sm $input-padding-x-sm
+
 .form-check
   display: block
   margin-bottom: .125rem
@@ -53,3 +61,35 @@ $form-select-indicator-size: 1.8rem
 .form-check-inline
   display: inline-block
   margin-right: 1rem
+
+.form-label, .col-form-label
+  font-weight: 500
+  font-size: $font-size-smaller
+
+.form-label
+  display: inline-block
+  margin-bottom: .25rem
+
+// Horizontal form labels are as tall as the control of the same size, so that their texts line up:
+// the line box is the control's line box, plus the control's padding and its 1px borders
+.col-form-label
+  line-height: $input-line-height * $font-size-sm
+  padding-top: calc(#{$input-padding-y} + 1px)
+  padding-bottom: calc(#{$input-padding-y} + 1px)
+
+.col-form-label-sm
+  font-size: $font-size-sm
+  line-height: $input-line-height * $font-size-xs
+  padding-top: calc(#{$input-padding-y-sm} + 1px)
+  padding-bottom: calc(#{$input-padding-y-sm} + 1px)
+
+.col-form-label-lg
+  font-size: $font-size-bigger
+  line-height: $input-line-height * $font-size-bigger
+  padding-top: calc(#{$input-padding-y-lg} + 1px)
+  padding-bottom: calc(#{$input-padding-y-lg} + 1px)
+
+// Checks and radios next to a horizontal form label: center their (first) line within the height of a control
+.col-form-label + * > .form-check-inline,
+.col-form-label + * > .form-check:first-child
+  padding-top: calc((#{$input-line-height * $font-size-sm} + #{2 * $input-padding-y} + 2px - #{$body-line-height}) / 2)
