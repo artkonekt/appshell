@@ -268,49 +268,6 @@ $detail-view-faint-text: $color-faint-text !default
   gap: .375rem
   color: $detail-view-faint-text
 
-// Toggle switch
-.toggle-switch
-  display: inline-flex
-  align-items: center
-  gap: .5rem
-  margin: 0
-  font-size: $font-size-sm
-  color: $color-secondary-text
-  cursor: pointer
-  user-select: none
-
-  input
-    appearance: none
-    position: relative
-    width: 30px
-    height: 18px
-    margin: 0
-    border-radius: 9px
-    background-color: $color-border
-    cursor: pointer
-    transition: background-color .15s
-
-    &::after
-      content: ""
-      position: absolute
-      top: 2px
-      left: 2px
-      width: 14px
-      height: 14px
-      border-radius: 50%
-      background-color: $color-surface
-      transition: transform .15s
-
-    &:checked
-      background-color: $color-primary
-
-      &::after
-        transform: translateX(12px)
-
-    &:focus-visible
-      outline: 2px solid $color-info
-      outline-offset: 1px
-
 // Activity timeline
 .timeline
   position: relative
@@ -565,5 +522,5 @@ a.property-value, button.property-value
   font-variant-numeric: tabular-nums
 
 @media (prefers-reduced-motion: reduce)
-  .is-editable, .meter-bar, .toggle-switch input, .toggle-switch input::after
+  .is-editable, .meter-bar
     transition: none

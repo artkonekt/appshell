@@ -104,6 +104,54 @@
                 </form>
             </x-appshell::card>
         </div>
+        <div class="col col-md-6">
+            <x-appshell::card accent="primary">
+                <x-slot:title>Switches</x-slot:title>
+                <div class="mb-3">
+                    <div class="form-check form-switch">
+                        <input class="form-check-input" type="checkbox" role="switch" id="theme-test-switch-on" checked>
+                        <label class="form-check-label" for="theme-test-switch-on">Checked switch</label>
+                    </div>
+                    <div class="form-check form-switch">
+                        <input class="form-check-input" type="checkbox" role="switch" id="theme-test-switch-off">
+                        <label class="form-check-label" for="theme-test-switch-off">Unchecked switch</label>
+                    </div>
+                    <div class="form-check form-switch">
+                        <input class="form-check-input" type="checkbox" role="switch" id="theme-test-switch-disabled" disabled checked>
+                        <label class="form-check-label" for="theme-test-switch-disabled">Disabled switch</label>
+                    </div>
+                </div>
+                <div class="mb-3">
+                    <div class="form-check form-switch form-check-inline">
+                        <input class="form-check-input" type="checkbox" role="switch" id="theme-test-switch-inline-1" checked>
+                        <label class="form-check-label" for="theme-test-switch-inline-1">Inline</label>
+                    </div>
+                    <div class="form-check form-switch form-check-inline">
+                        <input class="form-check-input" type="checkbox" role="switch" id="theme-test-switch-inline-2">
+                        <label class="form-check-label" for="theme-test-switch-inline-2">Switches</label>
+                    </div>
+                </div>
+                <div class="mb-3 row">
+                    <label class="col-form-label col-md-4" for="theme-test-switch-horizontal">Horizontal</label>
+                    <div class="col-md-8">
+                        <div class="form-check form-switch">
+                            <input class="form-check-input" type="checkbox" role="switch" id="theme-test-switch-horizontal" checked>
+                        </div>
+                    </div>
+                </div>
+                <div class="mb-3">
+                    <div class="form-check form-switch">
+                        <input class="form-check-input is-invalid" type="checkbox" role="switch" id="theme-test-switch-invalid">
+                        <label class="form-check-label" for="theme-test-switch-invalid">Invalid switch</label>
+                    </div>
+                    <div class="invalid-feedback d-block">This switch must be turned on.</div>
+                </div>
+                <label class="toggle-switch">
+                    <input type="checkbox" checked>
+                    Toggle switch
+                </label>
+            </x-appshell::card>
+        </div>
     </div>
 
 
