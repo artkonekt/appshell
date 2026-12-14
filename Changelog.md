@@ -28,6 +28,9 @@
 - Redesigned the public invitation pages with the auth components, so that they look right in the Trident theme as well
 - Fixed the script of the invitation page (that removes the autocompletion trap) not being rendered in the Trident theme
 - Added the `footer-scripts` stack to the public layout of the default theme
+- Added the `PeriodFilter`, that filters to predefined periods (eg. "Last Month", "Last Working Day") and free-form periods like `2025`, `2025-09-2025-11` or `2026-11-15-2026-11-30`
+- Added the `PredefinedPeriod` enum and the `PeriodQuery` class (parses, formats and describes free-form periods)
+- Added the `DescribesCriteria` interface: filters implementing it get their active criteria displayed as the selected option, even if it's not among their possible values
 - Redesigned the publishable auth views (login, register, password request and reset) with the auth components, so that they look right in the Trident theme as well
 - Fixed the `text_if_empty` modifier throwing a TypeError on non-string (eg. numeric) values
 - Added the Section component (a borderless card alternative) and the page rail, stat strip, segmented control, item list, accent item and date tile styles to the Trident theme

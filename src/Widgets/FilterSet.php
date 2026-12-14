@@ -17,6 +17,7 @@ namespace Konekt\AppShell\Widgets;
 use Illuminate\Support\Facades\Request;
 use Illuminate\Support\Facades\Route;
 use Illuminate\Support\Facades\URL;
+use Konekt\AppShell\Contracts\DescribesCriteria;
 use Konekt\AppShell\Contracts\Filter as FilterContract;
 use Konekt\AppShell\Contracts\Theme;
 use Konekt\AppShell\Contracts\Widget;
@@ -55,15 +56,16 @@ class FilterSet implements Widget
 
         /** @var FilterContract $filter */
         foreach ($filters as $filter) {
+            $criteria = $filters->activeOne($filter->id()) ? $filters->activeOne($filter->id())->criteria() : null;
             $options = [
                 'id' => $filter->id(),
                 'type' => $filter->widgetType(),
                 'title' => $filter->label(),
                 'placeholder' => $filter->placeholder(),
                 'searchable' => $filter->searchable(),
-                'options' => $filter->possibleValues(),
+                'options' => $this->possibleValuesWithCriteria($filter, $criteria),
                 'isActive' => $filters->isActive($filter->id()),
-                'criteria' => $filters->activeOne($filter->id()) ? $filters->activeOne($filter->id())->criteria() : null,
+                'criteria' => $criteria,
             ];
 
             $this->widgets[] = Widgets::make(AppShellWidgets::FILTER, $options, $theme);
@@ -120,6 +122,22 @@ class FilterSet implements Widget
     public function asyncFragment(): ?string
     {
         return $this->asyncFragment;
+    }
+
+    /** Adds the active criteria to the options, if the filter accepts it beyond its options (eg. a free-form period) */
+    protected function possibleValuesWithCriteria(FilterContract $filter, mixed $criteria): ?array
+    {
+        $values = $filter->possibleValues();
+        if (!$filter instanceof DescribesCriteria || !is_scalar($criteria) || '' === (string) $criteria || !is_array($values)) {
+            return $values;
+        }
+
+        $criteria = (string) $criteria;
+        if (array_key_exists($criteria, $values) || null === $label = $filter->describeCriteria($criteria)) {
+            return $values;
+        }
+
+        return $values + [$criteria => $label];
     }
 
     /** The URL the filters get applied to: the current one if we're on the route, so that route params are kept */

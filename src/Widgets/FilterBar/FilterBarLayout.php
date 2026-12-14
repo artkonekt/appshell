@@ -16,6 +16,7 @@ namespace Konekt\AppShell\Widgets\FilterBar;
 
 use BackedEnum;
 use Illuminate\Support\Arr;
+use Konekt\AppShell\Contracts\DescribesCriteria;
 use Konekt\AppShell\Contracts\Filter;
 use Konekt\AppShell\Filters\Filters;
 use Stringable;
@@ -278,6 +279,13 @@ final class FilterBarLayout
             }
 
             $options[] = $this->makeOption($value, $label, $selected, $filter->id(), $kind);
+        }
+
+        // A criteria the filter accepts beyond its options (eg. a free-form period) gets added as the selected option
+        if (FilterControl::KIND_SELECT === $kind && is_string($criteria) && $filter instanceof DescribesCriteria
+            && !in_array($criteria, array_map(fn (FilterOption $option) => $option->value, $options), true)
+            && null !== $label = $filter->describeCriteria($criteria)) {
+            $options[] = $this->makeOption($criteria, $label, $selected, $filter->id(), $kind);
         }
 
         $placeholder = $filter->placeholder();
