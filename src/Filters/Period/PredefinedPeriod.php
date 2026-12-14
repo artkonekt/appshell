@@ -62,21 +62,6 @@ class PredefinedPeriod extends Enum
         return null;
     }
 
-    protected static function boot()
-    {
-        static::$labels = [
-            self::CURRENT_MONTH => __('Current Month'),
-            self::LAST_MONTH => __('Last Month'),
-            self::TODAY => __('Today'),
-            self::YESTERDAY => __('Yesterday'),
-            self::THIS_WEEK => __('This Week'),
-            self::LAST_WEEK => __('Last Week'),
-            self::CURRENT_YEAR => __('Current Year'),
-            self::PREVIOUS_YEAR => __('Previous Year'),
-            self::LAST_WORKING_DAY => __('Last Working Day'),
-        ];
-    }
-
     public function getDatePeriod(): DatePeriod
     {
         [$start, $end] = match ($this->value()) {
@@ -93,6 +78,21 @@ class PredefinedPeriod extends Enum
         };
 
         return new DatePeriod($start, new DateInterval('P1D'), $end);
+    }
+
+    protected static function boot()
+    {
+        static::$labels = [
+            self::CURRENT_MONTH => __('Current Month'),
+            self::LAST_MONTH => __('Last Month'),
+            self::TODAY => __('Today'),
+            self::YESTERDAY => __('Yesterday'),
+            self::THIS_WEEK => __('This Week'),
+            self::LAST_WEEK => __('Last Week'),
+            self::CURRENT_YEAR => __('Current Year'),
+            self::PREVIOUS_YEAR => __('Previous Year'),
+            self::LAST_WORKING_DAY => __('Last Working Day'),
+        ];
     }
 
     /** The last weekday before today (Mon-Fri, holidays aren't taken into account) */
