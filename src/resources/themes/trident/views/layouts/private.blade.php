@@ -27,7 +27,8 @@
     </script>
     @stack('header-scripts')
 </head>
-<body class="appshell-layout">
+@php($sidebarCollapsed = Auth::check() && preference(\Konekt\AppShell\Preferences\SidebarCollapsedPreference::KEY))
+<body @class(['appshell-layout', 'sidebar-collapsed' => $sidebarCollapsed])>
     @php($activeApp = Auth::guest() ? null : helper('apps')->active())
 
     @include('trident::layouts._apps')

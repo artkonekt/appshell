@@ -24,6 +24,10 @@ Route::put('preferences/color-scheme', [
     'uses' => 'PreferencesController@updateColorScheme',
     'as' => 'preferences.color_scheme'
 ]);
+Route::put('preferences/sidebar', [
+    'uses' => 'PreferencesController@updateSidebar',
+    'as' => 'preferences.sidebar'
+]);
 
 Route::get('account', [
     'uses' => 'AccountController@display',

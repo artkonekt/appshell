@@ -18,6 +18,7 @@ use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
 use Illuminate\Validation\Rule;
 use Konekt\AppShell\Preferences\ColorSchemePreference;
+use Konekt\AppShell\Preferences\SidebarCollapsedPreference;
 use Konekt\Gears\Facades\Preferences;
 
 class PreferencesController extends BaseController
@@ -52,5 +53,18 @@ class PreferencesController extends BaseController
         app('appshell.preferences_tree_builder')->bustCache();
 
         return new JsonResponse(['id' => $id, 'name' => $colorSchemes[$id]->name()]);
+    }
+
+    /** Saves whether the sidebar's menu column is collapsed (hidden until hovering the apps) */
+    public function updateSidebar(Request $request): JsonResponse
+    {
+        $request->validate([
+            'collapsed' => ['required', 'boolean'],
+        ]);
+
+        $collapsed = $request->boolean('collapsed');
+        Preferences::set(SidebarCollapsedPreference::KEY, $collapsed);
+
+        return new JsonResponse(['collapsed' => $collapsed]);
     }
 }

@@ -1482,6 +1482,7 @@
     //  - Desktop (lg and up): the apps bar and the menu are side by side
     //  - Tablet (md): the apps bar stays, the menu is a drawer that the app icons open
     //  - Phone (below md): the apps bar and the menu slide in together as a drawer, opened by the hamburger
+    //  - Desktop with the sidebar collapsed (body.sidebar-collapsed): like on tablets
     // [data-trident-toggle="sidebar"] opens/closes the drawer, [data-trident-dismiss="sidebar"] closes it.
     const SIDEBAR_OPEN_CLASS = 'sidebar-open';
     // A "peek" is the drawer opened by hovering an app icon (tablet): no scroll lock, no dimming
@@ -1497,6 +1498,10 @@
     const mediaMatches = (query) => typeof window !== 'undefined' && typeof window.matchMedia === 'function' && window.matchMedia(query).matches;
     const isPhone = () => mediaMatches(PHONE_QUERY);
     const isTablet = () => mediaMatches(DRAWER_QUERY) && !isPhone();
+    const SIDEBAR_COLLAPSED_CLASS = 'sidebar-collapsed';
+    const isCollapsedDesktop = () => document.body.classList.contains(SIDEBAR_COLLAPSED_CLASS) && !mediaMatches(DRAWER_QUERY);
+    // Whether the menu is a drawer next to the apps bar, that the app icons open
+    const isMenuDrawer = () => isTablet() || isCollapsedDesktop();
 
     let sidebarReturnFocus = null;
 
@@ -1628,8 +1633,8 @@
 
     // App menus: hovering an app in the apps bar (mouse), tapping it (touch), or pressing the
     // right arrow on it (keyboard) shows its menu without navigating away. On desktop and in the
-    // phone drawer the sidebar column switches to that app's menu, on tablets the drawer opens
-    // with it. Clicking the app icon (or tapping it once more) goes to the app's home.
+    // phone drawer the sidebar column switches to that app's menu, on tablets (and on desktops with
+    // the sidebar collapsed) the drawer opens with it. Clicking the app icon (or tapping it once more) goes to the app's home.
     // The sidebar returns to the current page's app when the pointer (or the keyboard focus)
     // leaves the sidebar, on tapping elsewhere, or when the drawer gets closed.
     const APP_LINK = '#sidebar-apps a[data-app]';
@@ -1643,8 +1648,8 @@
 
     const activeAppName = () => document.getElementById('sidebar-menu')?.dataset.activeApp || null;
     const shownAppName = () => document.querySelector(`${APP_PANEL}:not([hidden])`)?.dataset.app ?? null;
-    // On tablets the menu is only visible while the drawer is open
-    const isAppMenuVisible = () => !isTablet() || isSidebarOpen();
+    // On tablets (and collapsed desktops) the menu is only visible while the drawer is open
+    const isAppMenuVisible = () => !isMenuDrawer() || isSidebarOpen();
 
     const clearAppMenuTimers = () => {
         clearTimeout(appHoverTimer);
@@ -1661,21 +1666,21 @@
         document.querySelectorAll(APP_LINK).forEach((link) => link.classList.toggle('app-selected', link.dataset.app === target));
     }
 
-    // Shows an app's menu, opening the drawer on tablets
+    // Shows an app's menu, opening the drawer on tablets (and collapsed desktops)
     const openAppMenu = (name, { focus = false, peek = false } = {}) => {
         showAppMenu(name);
-        if (isTablet()) {
+        if (isMenuDrawer()) {
             setSidebarOpen(true, { focus, peek });
         } else if (focus) {
             focusMenuPanel();
         }
     };
 
-    // Returns to the current page's app, closing a hover-opened drawer on tablets
+    // Returns to the current page's app, closing a hover-opened drawer on tablets (and collapsed desktops)
     const closeAppMenu = () => {
-        if (isTablet() && isSidebarPeek()) {
+        if (isMenuDrawer() && isSidebarPeek()) {
             setSidebarOpen(false);
-        } else if (!isTablet() || !isSidebarOpen()) {
+        } else if (!isMenuDrawer() || !isSidebarOpen()) {
             showAppMenu(null);
         }
     };
@@ -1736,6 +1741,56 @@
         if (!event.target.closest?.(SIDEBAR_PANELS) || event.relatedTarget?.closest?.(SIDEBAR_PANELS)) return;
 
         showAppMenu(null);
+    });
+
+    // Collapsible sidebar on desktops: the [data-trident-toggle="sidebar-collapse"][data-url="<url>"] buttons
+    // at the bottom of the menu hide the menu column (body.sidebar-collapsed), which then opens as a drawer
+    // when hovering the apps, like on tablets; or they bring the column back when clicked in the drawer.
+    // The state gets saved as the user's preference by PUTting it to the url.
+    const SIDEBAR_COLLAPSE_TOGGLE = '[data-trident-toggle="sidebar-collapse"]';
+
+    // The saves run one after the other, so that the last state is the one that remains saved
+    let sidebarCollapseSaves = Promise.resolve();
+
+    const saveSidebarCollapsed = (url, collapsed) => {
+        sidebarCollapseSaves = sidebarCollapseSaves
+            .then(() => fetch(url, {
+                method: 'PUT',
+                headers: {
+                    'Content-Type': 'application/json',
+                    Accept: 'application/json',
+                    'X-Requested-With': 'XMLHttpRequest',
+                    'X-CSRF-TOKEN': document.querySelector('meta[name="csrf-token"]')?.getAttribute('content') ?? '',
+                },
+                body: JSON.stringify({ collapsed }),
+            }))
+            .then((response) => {
+                if (!response.ok) {
+                    throw new Error(`The server responded with HTTP ${response.status}`);
+                }
+            })
+            .catch((error) => console.error('Failed to save the sidebar state', error));
+    };
+
+    document.addEventListener('click', (event) => {
+        const toggle = event.target.closest?.(SIDEBAR_COLLAPSE_TOGGLE);
+        if (!toggle) return;
+
+        event.preventDefault();
+        const collapsed = !document.body.classList.contains(SIDEBAR_COLLAPSED_CLASS);
+        const hadKeyboardFocus = 'keyboard' === lastInputType && toggle === document.activeElement;
+        clearAppMenuTimers();
+        // Close the drawer before the menu turns back into a column, it shows the current page's app then
+        setSidebarOpen(false);
+        document.body.classList.toggle(SIDEBAR_COLLAPSED_CLASS, collapsed);
+        if (hadKeyboardFocus) {
+            // Keyboard users: stay on the toggle (its other button), or return to the apps bar if the menu got hidden
+            const target = collapsed
+                ? document.querySelector(`${APP_LINK}.app-selected`) ?? document.querySelector(APP_LINK)
+                : document.querySelector(`#sidebar-menu .sidebar-menu-footer ${SIDEBAR_COLLAPSE_TOGGLE}.sidebar-collapse-hide`);
+            target?.focus({ preventScroll: true });
+        }
+        saveSidebarCollapsed(toggle.dataset.url, collapsed);
     });
 
     // ------------------------------------------------------------------------

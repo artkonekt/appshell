@@ -19,6 +19,7 @@ use Konekt\AppShell\Preferences\ColorSchemePreference;
 use Konekt\AppShell\Preferences\DateFormatPreference;
 use Konekt\AppShell\Preferences\DateTimeFormatPreference;
 use Konekt\AppShell\Preferences\QuickLinksPreference;
+use Konekt\AppShell\Preferences\SidebarCollapsedPreference;
 use Konekt\AppShell\Preferences\TimeFormatPreference;
 use Konekt\Gears\Registry\PreferencesRegistry;
 use Konekt\Gears\UI\TreeBuilder;
@@ -63,6 +64,7 @@ class PreferencesProvider extends ServiceProvider
         $this->preferencesRegistry->add(new TimeFormatPreference());
         $this->preferencesRegistry->add(new QuickLinksPreference());
         $this->preferencesRegistry->add(new ColorSchemePreference());
+        $this->preferencesRegistry->add(new SidebarCollapsedPreference());
     }
 
     protected function buildPreferencesTree(TreeBuilder $ui)

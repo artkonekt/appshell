@@ -64,6 +64,8 @@
 - Added the color scheme dots to the Trident account menu: clicking one switches to the color scheme right away and saves it as the user's preference, while the menu stays open
 - Added the `appshell.preferences.color_scheme` route (`PUT preferences/color-scheme`), that saves the color scheme preference alone and responds with JSON
 - Added the color scheme widget to the Trident theme: the preferences page shows the color schemes with their swatches (themes without a `widgets.form.color_scheme` view keep using the select widget)
+- Added the collapsible sidebar (Trident) - the state is saved as the `appshell.ui.sidebar_collapsed` user preference
+- Added the `appshell.preferences.sidebar` route (`PUT preferences/sidebar`), that saves the sidebar collapsed preference and responds with JSON
 
 ## 4.19.0
 ##### 2026-07-28

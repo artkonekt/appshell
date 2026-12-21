@@ -127,8 +127,11 @@ $sidebar-drawer-zindex: 1045
   margin-top: 17px
   border-top: 1px solid var(--tr-appbar-separator)
 
+// A column, so that the footer (the collapse toggle) can sit at its bottom
 #sidebar-menu
   flex: 0 0 230px
+  display: flex
+  flex-direction: column
   box-sizing: border-box
   background-color: $menubar-bg
   color: var(--tr-frame-fg)
@@ -191,6 +194,7 @@ $sidebar-drawer-zindex: 1045
 // Off-canvas sidebar on narrow screens
 //  - Tablet (md): the apps bar stays, the menu becomes a drawer that the app icons open
 //  - Phone (below md): the apps bar and the menu slide in together as one drawer, toggled by the hamburger in the topbar
+//  - Desktop (lg and up) with the sidebar collapsed (body.sidebar-collapsed): like on tablets
 // See trident.js for the behavior
 $sidebar-drawer-transition: transform .28s ease, visibility .28s
 
@@ -214,9 +218,29 @@ $sidebar-drawer-transition: transform .28s ease, visibility .28s
 .sidebar-backdrop
   display: none
 
-// Phones and tablets: the menu is a drawer
-+media-breakpoint-down(lg)
-  #sidebar-menu
+// The collapse toggle stays at the bottom of the screen (next to the account menu) while the page scrolls.
+// The negative margin cancels the menu's bottom padding, so that it's at the same place on short pages too
+.sidebar-menu-footer
+  display: flex
+  justify-content: flex-end
+  position: sticky
+  bottom: 0
+  margin: auto 0 -20px
+  padding: 12px 0 21px
+  background-color: $menubar-bg
+  // "Hide" while the menu is a column, "Keep open" while it's a drawer
+  .sidebar-collapse-show
+    display: none
+
+body.sidebar-collapsed .sidebar-menu-footer
+  .sidebar-collapse-hide
+    display: none
+  .sidebar-collapse-show
+    display: inline-flex
+
+// The menu as a drawer; $body is the selector of the body that has the drawer
+=sidebar-menu-drawer($body)
+  #{$body} #sidebar-menu
     position: fixed
     top: 0
     bottom: 0
@@ -232,10 +256,10 @@ $sidebar-drawer-transition: transform .28s ease, visibility .28s
   // The apps bar (z-index: $sidebar-drawer-zindex + 1) sits above the menu: the menu slides out
   // from beneath it, and the account dropdown can overlap the menu column
 
-  .sidebar-menu-header
+  #{$body} .sidebar-menu-header
     display: flex
 
-  .sidebar-backdrop
+  #{$body} .sidebar-backdrop
     display: block
     position: fixed
     inset: 0
@@ -245,7 +269,7 @@ $sidebar-drawer-transition: transform .28s ease, visibility .28s
     pointer-events: none
     transition: opacity .28s ease
 
-  body.sidebar-open
+  #{$body}.sidebar-open
     #sidebar-menu
       visibility: visible
       transform: none
@@ -255,17 +279,38 @@ $sidebar-drawer-transition: transform .28s ease, visibility .28s
       opacity: 1
       pointer-events: auto
 
-  body.sidebar-open:not(.sidebar-peek)
+  #{$body}.sidebar-open:not(.sidebar-peek)
     overflow: hidden
 
   // Opened by hovering an app icon: acts like a flyout, the page stays usable
-  body.sidebar-open.sidebar-peek .sidebar-backdrop
+  #{$body}.sidebar-open.sidebar-peek .sidebar-backdrop
     opacity: 0
     pointer-events: none
 
+// Phones and tablets: the menu is a drawer, and it can't be collapsed
++media-breakpoint-down(lg)
+  +sidebar-menu-drawer('body')
+
+  .sidebar-menu-footer
+    display: none
+
+// Desktop: the menu is a drawer if the user has collapsed the sidebar, the apps bar stays usable then
++media-breakpoint-up(lg)
+  +sidebar-menu-drawer('body.sidebar-collapsed')
+
+  body.sidebar-collapsed .sidebar-backdrop
+    left: 64px
+
+  // The drawer scrolls, and sticky elements stay within its padding: the footer gets to its bottom this way
+  body.sidebar-collapsed #sidebar-menu
+    padding-bottom: 0
+
+  body.sidebar-collapsed .sidebar-menu-footer
+    margin-bottom: 0
+
 // Tablets: the apps bar stays usable while the drawer is open
 +media-breakpoint-only(md)
-  .sidebar-backdrop
+  body .sidebar-backdrop
     left: 64px
 
 // Phones: the apps bar slides in together with the menu

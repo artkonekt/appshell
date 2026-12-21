@@ -314,11 +314,18 @@
   .sidebar-apps-account .dropdown-menu
     max-width: calc(100vw - 64px - 1rem)
 
-// Tablets: the menu is a drawer, so the app title doesn't need to line up with its column
+// Tablets, and desktops with the sidebar collapsed: the menu is a drawer, so the app title doesn't need to line up with its column
+=page-header-app-title-unaligned
+  flex: 0 1 auto
+  min-width: 0
+  overflow: hidden
+  text-overflow: ellipsis
+  white-space: nowrap
+
 +media-breakpoint-only(md)
   .page-header-app-title
-    flex: 0 1 auto
-    min-width: 0
-    overflow: hidden
-    text-overflow: ellipsis
-    white-space: nowrap
+    +page-header-app-title-unaligned
+
++media-breakpoint-up(lg)
+  body.sidebar-collapsed .page-header-app-title
+    +page-header-app-title-unaligned
