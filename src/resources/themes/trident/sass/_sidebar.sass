@@ -197,6 +197,9 @@ $sidebar-drawer-zindex: 1045
 //  - Desktop (lg and up) with the sidebar collapsed (body.sidebar-collapsed): like on tablets
 // See trident.js for the behavior
 $sidebar-drawer-transition: transform .28s ease, visibility .28s
+// Opening turns the drawer visible right away (only closing waits for the slide to end to hide it),
+// otherwise it can't get the focus as it opens: a hidden element can't be focused
+$sidebar-drawer-open-transition: transform .28s ease, visibility 0s
 
 .sidebar-menu-header
   display: none
@@ -273,6 +276,7 @@ body.sidebar-collapsed .sidebar-menu-footer
     #sidebar-menu
       visibility: visible
       transform: none
+      transition: $sidebar-drawer-open-transition
       box-shadow: 4px 0 18px tr-alpha(var(--tr-drawer-backdrop), .15)
 
     .sidebar-backdrop
@@ -331,9 +335,11 @@ body.sidebar-collapsed .sidebar-menu-footer
   body.sidebar-open #sidebar-apps
     visibility: visible
     transform: none
+    transition: $sidebar-drawer-open-transition
 
+// Important: the drawer states (eg. body.sidebar-open #sidebar-menu) have more specific selectors
 @media (prefers-reduced-motion: reduce)
   #sidebar-apps,
   #sidebar-menu,
   .sidebar-backdrop
-    transition: none
+    transition: none !important

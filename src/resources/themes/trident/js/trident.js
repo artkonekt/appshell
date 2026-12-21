@@ -1512,9 +1512,12 @@
         .flatMap((panel) => Array.from(panel.querySelectorAll(FOCUSABLE)))
         .filter((el) => el.offsetParent !== null);
 
+    // Focuses the current page's link of the visible menu, or its first link, rather than the drawer's close button
     const focusMenuPanel = () => {
         const panel = document.querySelector('#sidebar-menu .sidebar-menu-panel:not([hidden])');
-        const target = panel?.querySelector('a.active, .active > a') ?? panel?.querySelector(FOCUSABLE);
+        const target = panel?.querySelector('a.active, .active > a')
+            ?? panel?.querySelector(`.sidebar-menu :is(${FOCUSABLE})`)
+            ?? panel?.querySelector(FOCUSABLE);
         target?.focus({ preventScroll: true });
     };
 
